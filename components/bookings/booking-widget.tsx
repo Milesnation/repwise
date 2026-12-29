@@ -1,11 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { BOOKED_SLOTS_BY_TRAINER, type Profile } from "@/lib/mock-data";
-import { createPrototypeBooking } from "@/lib/prototype-store";
 import {
   STANDARD_TIME_SLOTS,
   cn,
@@ -14,51 +13,98 @@ import {
   getUpcomingDays,
 } from "@/lib/utils";
 
-function formatSlotRange(slot: string): string {
-  const [hStr, mStr] = slot.split(":");
-  const startHour = Number(hStr);
-  const endHour = (startHour + 1) % 24;
-  const endSlot = `${String(endHour).padStart(2, "0")}:${mStr}`;
-  return `${formatSlotLabel(slot)} – ${formatSlotLabel(endSlot)}`;
+interface BookingTrainerInfo {
+  id: string;
+  display_name: string;
+  session_rate_cents: number;
 }
 
-export function BookingWidget({ trainer }: { trainer: Profile }) {
+export function BookingWidget({ trainer }: { trainer: BookingTrainerInfo }) {
   const router = useRouter();
   const days = useMemo(() => getUpcomingDays(7), []);
   const [selectedDay, setSelectedDay] = useState(days[0]);
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(
+    STANDARD_TIME_SLOTS[0]
+  );
   const [focusNote, setFocusNote] = useState("");
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const bookedSlots =
-    BOOKED_SLOTS_BY_TRAINER[trainer.id]?.[selectedDay.isoDate] ?? [];
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    async function fetchSlots() {
+      setLoadingSlots(true);
+      try {
+        const res = await fetch(
+          `/api/bookings/slots?trainerId=${encodeURIComponent(trainer.id)}&date=${encodeURIComponent(selectedDay.isoDate)}`,
+          { signal: controller.signal }
+        );
+        const payload = await res.json().catch(() => ({}));
+        if (!active) return;
+        const booked = Array.isArray(payload?.bookedSlots)
+          ? (payload.bookedSlots as string[])
+          : [];
+        setBookedSlots(booked);
+      } catch {
+        if (active) setBookedSlots([]);
+      } finally {
+        if (active) setLoadingSlots(false);
+      }
+    }
+
+    void fetchSlots();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [trainer.id, selectedDay.isoDate]);
 
   const firstAvailable =
     STANDARD_TIME_SLOTS.find((s) => !bookedSlots.includes(s)) ?? null;
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(firstAvailable);
 
   const effectiveSlot =
     selectedSlot && !bookedSlots.includes(selectedSlot)
       ? selectedSlot
       : firstAvailable;
 
-  function handleCheckout() {
-    if (!effectiveSlot) return;
-    const booking = createPrototypeBooking({
-      trainerId: trainer.id,
-      isoDate: selectedDay.isoDate,
-      slot: effectiveSlot,
-      dateLabel: selectedDay.label,
-      timeLabel: formatSlotRange(effectiveSlot),
-      pricePaidCents: trainer.session_rate_cents,
-      focusNote,
-    });
-    const params = new URLSearchParams({
-      type: "booking",
-      bookingId: booking.id,
-      trainer: trainer.id,
-      date: booking.date_label,
-      slot: booking.time_label,
-    });
-    router.push(`/checkout/success?${params.toString()}`);
+  async function handleCheckout() {
+    if (!effectiveSlot || isCheckingOut) return;
+    setIsCheckingOut(true);
+
+    try {
+      const scheduledAt = `${selectedDay.isoDate}T${effectiveSlot}:00.000Z`;
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "booking",
+          trainerId: trainer.id,
+          scheduledAt,
+          focusNote: focusNote.trim() || undefined,
+        }),
+      });
+
+      if (res.status === 401) {
+        const returnTo = encodeURIComponent(`/trainers/${trainer.id}`);
+        router.push(`/auth/sign-in?redirectTo=${returnTo}`);
+        return;
+      }
+
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload?.url) {
+        toast.error(payload?.error || "Could not start Stripe Checkout.");
+        setIsCheckingOut(false);
+        return;
+      }
+
+      window.location.href = payload.url;
+    } catch {
+      toast.error("Network error while starting Stripe Checkout.");
+      setIsCheckingOut(false);
+    }
   }
 
   return (
@@ -69,7 +115,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
             Book 1-on-1 Session
           </h2>
           <p className="mt-0.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
-            60-minute live video call
+            60-minute live Stream video call (UTC slots)
           </p>
         </div>
         <p className="font-mono text-2xl font-extrabold tabular-nums text-[#111315] dark:text-white">
@@ -90,15 +136,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
                 key={day.isoDate}
                 type="button"
                 aria-pressed={active}
-                onClick={() => {
-                  setSelectedDay(day);
-                  const nextBooked =
-                    BOOKED_SLOTS_BY_TRAINER[trainer.id]?.[day.isoDate] ?? [];
-                  const nextSlot =
-                    STANDARD_TIME_SLOTS.find((s) => !nextBooked.includes(s)) ??
-                    null;
-                  setSelectedSlot(nextSlot);
-                }}
+                onClick={() => setSelectedDay(day)}
                 className={cn(
                   "flex flex-col items-center justify-center rounded-xl border py-2 text-center transition-all cursor-pointer",
                   active
@@ -125,11 +163,19 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
         </div>
       </div>
 
-      {/* Time Slots */}
+      {/* Live Time Slots */}
       <div className="mt-5">
-        <span className="text-xs font-semibold text-[#525866] dark:text-[#A1AAB8]">
-          Time
-        </span>
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-[#525866] dark:text-[#A1AAB8]">
+            Time (UTC)
+          </span>
+          {loadingSlots && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#5B6370]">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Checking slots...
+            </span>
+          )}
+        </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {STANDARD_TIME_SLOTS.map((slot) => {
             const isBooked = bookedSlots.includes(slot);
@@ -138,7 +184,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
               <button
                 key={slot}
                 type="button"
-                disabled={isBooked}
+                disabled={isBooked || loadingSlots}
                 aria-pressed={active}
                 onClick={() => setSelectedSlot(slot)}
                 className={cn(
@@ -178,11 +224,11 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
           value={focusNote}
           onChange={(e) => setFocusNote(e.target.value)}
           placeholder="e.g. Squat depth form check"
-          className="mt-1.5 h-10 w-full rounded-xl border border-black/10 bg-[#F7F8FA] px-3.5 text-xs text-[#111315] placeholder:text-[#5B6370] focus:border-[#4A7A07] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#8C95A6] dark:focus:border-[#B8F227]"
+          className="mt-1.5 h-10 w-full rounded-xl border border-black/10 bg-[#F7F8FA] px-3.5 text-xs text-[#111315] placeholder:text-[#5B6370] focus:border-[#4A7A07] focus:bg-white focus:outline-none focus-visible:outline-none dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#8C95A6] dark:focus:border-[#B8F227] dark:focus:bg-[#1F252F]"
         />
       </div>
 
-      {/* Minimal Summary + CTA */}
+      {/* Summary + Stripe Checkout CTA */}
       <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#F4F6F8] px-4 py-3 text-xs dark:bg-[#1A1F27]">
         <span className="font-medium text-[#525866] dark:text-[#A1AAB8]">
           {selectedDay.label} ·{" "}
@@ -198,12 +244,21 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
       <Button
         variant="obsidian"
         size="lg"
-        disabled={!effectiveSlot}
-        onClick={handleCheckout}
+        disabled={!effectiveSlot || isCheckingOut || loadingSlots}
+        onClick={() => void handleCheckout()}
         className="mt-4 w-full"
       >
-        Reserve Session
-        <ArrowRight className="h-4 w-4" />
+        {isCheckingOut ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Redirecting to Stripe...
+          </>
+        ) : (
+          <>
+            Reserve Session via Stripe
+            <ArrowRight className="h-4 w-4" />
+          </>
+        )}
       </Button>
     </div>
   );

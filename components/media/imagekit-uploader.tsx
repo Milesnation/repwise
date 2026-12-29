@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { upload } from "@imagekit/next";
 import {
   CheckCircle2,
   Film,
   ImageIcon,
-  Sparkles,
   UploadCloud,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 interface ImageKitUploaderProps {
   kind: "image" | "video";
   currentUrl?: string;
-  onUploaded: (url: string, fileName: string) => void;
+  onUploaded: (url: string, fileName: string, fileId?: string) => void;
   label?: string;
 }
 
@@ -30,43 +30,82 @@ export function ImageKitUploader({
   const [progress, setProgress] = useState(0);
   const [uploadedName, setUploadedName] = useState<string | null>(null);
 
-  function simulateUpload(fileName: string, previewUrl: string) {
-    setUploading(true);
-    setProgress(12);
-    const steps = [34, 61, 86, 100];
-    steps.forEach((val, idx) => {
-      setTimeout(() => {
-        setProgress(val);
-        if (val === 100) {
-          setUploading(false);
-          setUploadedName(fileName);
-          onUploaded(previewUrl, fileName);
-          toast.success(
-            `${kind === "video" ? "Video lesson" : "Cover image"} uploaded to ImageKit CDN (Preview)`
-          );
-        }
-      }, (idx + 1) * 260);
-    });
-  }
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url =
-      kind === "image"
-        ? URL.createObjectURL(file)
-        : "https://ik.imagekit.io/demo/sample-video.mp4";
-    simulateUpload(file.name, url);
-  }
 
-  function handleDemoSample() {
-    if (kind === "image") {
-      simulateUpload("barbell-studio-cover.jpg", "/images/program-strength.jpg");
-    } else {
-      simulateUpload(
-        "lesson-technique-breakdown.mp4",
-        "https://ik.imagekit.io/demo/sample-video.mp4"
+    setUploading(true);
+    setProgress(5);
+
+    try {
+      const folder = kind === "video" ? "/repwise/lessons" : "/repwise/covers";
+      let uploadedUrl: string | undefined;
+      let uploadedFileName: string | undefined;
+      let uploadedFileId: string | undefined;
+
+      // Try ImageKit CDN first; gracefully fall back to Neon Object Storage if ImageKit rejects
+      try {
+        const authRes = await fetch("/api/imagekit/auth");
+        const authParams = await authRes.json().catch(() => ({}));
+
+        if (authRes.ok && authParams?.signature && authParams?.publicKey) {
+          const result = await upload({
+            file,
+            fileName: `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]+/g, "-")}`,
+            folder,
+            publicKey: authParams.publicKey,
+            token: authParams.token,
+            expire: authParams.expire,
+            signature: authParams.signature,
+            onProgress: (evt) => {
+              if (evt.total > 0) {
+                setProgress(
+                  Math.min(99, Math.round((evt.loaded / evt.total) * 100))
+                );
+              }
+            },
+          });
+          if (result.url) {
+            uploadedUrl = result.url;
+            uploadedFileName = result.name || file.name;
+            uploadedFileId = result.fileId;
+          }
+        }
+      } catch {
+        // Fall through to Neon Object Storage
+      }
+
+      if (!uploadedUrl) {
+        setProgress(35);
+        const form = new FormData();
+        form.append("file", file);
+        form.append("folder", kind === "video" ? "lessons" : "covers");
+
+        const storageRes = await fetch("/api/storage/upload", {
+          method: "POST",
+          body: form,
+        });
+        const storagePayload = await storageRes.json().catch(() => ({}));
+        if (!storageRes.ok || !storagePayload?.url) {
+          throw new Error(
+            storagePayload?.error || "Could not upload file."
+          );
+        }
+        uploadedUrl = storagePayload.url as string;
+        uploadedFileName = file.name;
+      }
+
+      setProgress(100);
+      setUploadedName(uploadedFileName || file.name);
+      onUploaded(uploadedUrl, uploadedFileName || file.name, uploadedFileId);
+      toast.success(
+        `${kind === "video" ? "Video lesson" : "Cover image"} uploaded successfully.`
       );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
     }
   }
 
@@ -105,16 +144,19 @@ export function ImageKitUploader({
                 alt="Program cover preview"
                 fill
                 sizes="160px"
+                unoptimized={
+                  currentUrl.startsWith("http") || currentUrl.startsWith("/api/")
+                }
                 className="object-cover"
               />
             </div>
             <div className="flex-1 space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-bold text-[#426C07] dark:text-[#B8F227]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Optimized via ImageKit CDN
+                Hosted on ImageKit CDN
               </p>
-              <p className="text-xs text-[#525866] dark:text-[#A1AAB8]">
-                {uploadedName ?? "Studio cover photo attached"}
+              <p className="truncate text-xs text-[#525866] dark:text-[#A1AAB8]">
+                {uploadedName ?? currentUrl}
               </p>
               <button
                 type="button"
@@ -154,13 +196,13 @@ export function ImageKitUploader({
               <>
                 <p className="mt-3 text-xs font-bold text-[#111315] dark:text-white">
                   {uploadedName
-                    ? `Ready: ${uploadedName}`
+                    ? `Uploaded: ${uploadedName}`
                     : kind === "video"
                       ? "Upload HD MP4 / MOV lesson video"
                       : "Upload 16:9 Program Cover Image"}
                 </p>
                 <p className="mt-1 text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
-                  Direct ImageKit upload · Adaptive HLS & WebP
+                  Direct ImageKit CDN upload · Adaptive streaming & WebP
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
@@ -170,14 +212,6 @@ export function ImageKitUploader({
                   >
                     <UploadCloud className="h-3.5 w-3.5 text-[#B8F227] dark:text-[#426C07]" />
                     Choose File
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDemoSample}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] cursor-pointer dark:border-white/12 dark:bg-[#1F252F] dark:text-white dark:hover:bg-[#28303E]"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
-                    Simulate Sample Upload
                   </button>
                 </div>
               </>

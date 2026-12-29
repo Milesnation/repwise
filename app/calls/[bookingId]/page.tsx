@@ -1,24 +1,31 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { VideoCallRoom } from "@/components/stream/video-call-room";
-import { BOOKINGS, getBookingById, getTrainerById } from "@/lib/mock-data";
 
-export function generateStaticParams() {
-  return BOOKINGS.map((b) => ({ bookingId: b.id }));
-}
-
-export default async function CallRoomPage({
+async function CallRoomLoader({
   params,
 }: {
   params: Promise<{ bookingId: string }>;
 }) {
+  await connection();
   const { bookingId } = await params;
-  const booking = getBookingById(bookingId) ?? null;
-  const trainer = booking ? getTrainerById(booking.trainer_id) ?? null : null;
+  return <VideoCallRoom bookingId={bookingId} />;
+}
 
+export default function CallRoomPage({
+  params,
+}: {
+  params: Promise<{ bookingId: string }>;
+}) {
   return (
-    <VideoCallRoom
-      bookingId={bookingId}
-      initialBooking={booking}
-      initialTrainer={trainer}
-    />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#0C0E12] text-white">
+          <div className="h-10 w-56 animate-pulse rounded-full bg-white/10" />
+        </div>
+      }
+    >
+      <CallRoomLoader params={params} />
+    </Suspense>
   );
 }

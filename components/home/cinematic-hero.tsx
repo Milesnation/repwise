@@ -7,7 +7,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Play, Star } from "lucide-react";
 import { Repwise3DStage } from "@/components/three/repwise-3d-stage";
-import { TRAINERS } from "@/lib/mock-data";
+
+const HERO_COACH_AVATARS = [
+  { id: "trainer-marcus", display_name: "Marcus Vance", avatar_url: "/images/coach-marcus.jpg" },
+  { id: "trainer-elena", display_name: "Elena Rostova", avatar_url: "/images/coach-elena.jpg" },
+  { id: "trainer-kenji", display_name: "Kenji Sato", avatar_url: "/images/coach-kenji.jpg" },
+  { id: "trainer-maya", display_name: "Maya Lin-Okafor", avatar_url: "/images/coach-maya.jpg" },
+] as const;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -321,7 +327,7 @@ export function CinematicHero() {
               </div>
 
               <div className="flex items-center -space-x-2">
-                {TRAINERS.map((trainer) => (
+                {HERO_COACH_AVATARS.map((trainer) => (
                   <Link
                     key={trainer.id}
                     href={`/trainers/${trainer.id}`}
@@ -405,7 +411,7 @@ export function CinematicHero() {
               className="hidden lg:inline-flex items-center gap-3 rounded-full glass-chip px-3.5 py-2"
             >
               <div className="flex -space-x-2">
-                {TRAINERS.slice(0, 3).map((trainer) => (
+                {HERO_COACH_AVATARS.slice(0, 3).map((trainer) => (
                   <Image
                     key={trainer.id}
                     src={trainer.avatar_url}

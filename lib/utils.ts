@@ -52,8 +52,9 @@ export interface UpcomingDay {
 }
 
 export function getUpcomingDays(count = 7): UpcomingDay[] {
-  // Deterministic base dates for SSR + hydration parity
-  const base = new Date("2026-12-29T12:00:00Z");
+  const base = new Date();
+  base.setUTCHours(12, 0, 0, 0);
+  base.setUTCDate(base.getUTCDate() + 1);
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const months = [
     "Jan",

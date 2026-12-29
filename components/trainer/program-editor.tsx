@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   DollarSign,
   Eye,
   Film,
+  Loader2,
   Plus,
   Save,
   Trash2,
@@ -20,17 +21,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { ImageKitUploader } from "@/components/media/imagekit-uploader";
-import {
-  TRAINERS,
-  type Lesson,
-  type Program,
-  type ProgramCategory,
-  type ProgramLevel,
-} from "@/lib/mock-data";
-import {
-  savePrototypeProgram,
-  usePrototypeStore,
-} from "@/lib/prototype-store";
+import type {
+  LessonItem,
+  ProgramCategory,
+  ProgramLevel,
+  ProgramWithLessons,
+} from "@/lib/types";
 import { cn, formatDuration } from "@/lib/utils";
 
 const CATEGORIES: ProgramCategory[] = [
@@ -47,163 +43,344 @@ const LEVELS: ProgramLevel[] = [
   "All Levels",
 ];
 
-function slugify(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "new-program"
-  );
-}
-
 export function ProgramEditor({
-  programId: requestedProgramId,
   program: initialProgram,
 }: {
-  programId?: string;
-  program?: Program;
+  program?: ProgramWithLessons;
 }) {
   const router = useRouter();
-  const store = usePrototypeStore();
-  const program = requestedProgramId
-    ? store.programs.find((p) => p.id === requestedProgramId) ?? initialProgram
-    : initialProgram
-      ? store.programs.find((p) => p.id === initialProgram.id) ?? initialProgram
-      : undefined;
-  const isNew = !program;
-  const idCounterRef = useRef(100);
+  const [savedProgramId, setSavedProgramId] = useState<string | null>(
+    initialProgram?.id ?? null
+  );
+  const [savedSlug, setSavedSlug] = useState<string | null>(
+    initialProgram?.slug ?? null
+  );
+  const isNew = !savedProgramId;
 
-  const [title, setTitle] = useState(program?.title ?? "");
-  const [tagline, setTagline] = useState(program?.short_tagline ?? "");
-  const [description, setDescription] = useState(program?.description ?? "");
+  const [title, setTitle] = useState(initialProgram?.title ?? "");
+  const [tagline, setTagline] = useState(initialProgram?.short_tagline ?? "");
+  const [description, setDescription] = useState(
+    initialProgram?.description ?? ""
+  );
   const [category, setCategory] = useState<ProgramCategory>(
-    program?.category ?? "Strength"
+    CATEGORIES.includes(initialProgram?.category as ProgramCategory)
+      ? (initialProgram?.category as ProgramCategory)
+      : "Strength"
   );
   const [level, setLevel] = useState<ProgramLevel>(
-    program?.level ?? "Intermediate"
+    LEVELS.includes(initialProgram?.level as ProgramLevel)
+      ? (initialProgram?.level as ProgramLevel)
+      : "Intermediate"
   );
   const [priceDollars, setPriceDollars] = useState(
-    program ? String(program.price_cents / 100) : "79"
+    initialProgram ? String(Math.round(initialProgram.price_cents / 100)) : "79"
   );
-  const [coverUrl, setCoverUrl] = useState(program?.cover_image_url ?? "");
-  const [published, setPublished] = useState(program?.published ?? true);
+  const [coverUrl, setCoverUrl] = useState(
+    initialProgram?.cover_image_url ?? ""
+  );
+  const [outcomesText, setOutcomesText] = useState(
+    initialProgram?.outcomes?.join("\n") ?? ""
+  );
+  const [equipmentText, setEquipmentText] = useState(
+    initialProgram?.equipment?.join(", ") ?? ""
+  );
+  const [published, setPublished] = useState(initialProgram?.published ?? true);
 
-  const [lessons, setLessons] = useState<Lesson[]>(program?.lessons ?? []);
+  const [lessons, setLessons] = useState<LessonItem[]>(
+    initialProgram?.lessons ?? []
+  );
   const [newLessonTitle, setNewLessonTitle] = useState("");
   const [newLessonDesc, setNewLessonDesc] = useState("");
   const [newLessonVideo, setNewLessonVideo] = useState("");
+  const [newLessonFileId, setNewLessonFileId] = useState<string | null>(null);
+  const [newLessonDurationMin, setNewLessonDurationMin] = useState("9");
   const [newLessonPreview, setNewLessonPreview] = useState(
-    lessons.length === 0
+    (initialProgram?.lessons.length ?? 0) === 0
   );
 
-  function handleSaveProgram(e: React.FormEvent) {
+  const [savingProgram, setSavingProgram] = useState(false);
+  const [deletingProgram, setDeletingProgram] = useState(false);
+  const [mutatingLesson, setMutatingLesson] = useState(false);
+
+  function parseListLines(raw: string): string[] {
+    return raw
+      .split(/\n+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  function parseCommaList(raw: string): string[] {
+    return raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  async function handleSaveProgram(e: React.FormEvent) {
     e.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) {
-      toast.error("Please enter a program title.");
+    if (cleanTitle.length < 3) {
+      toast.error("Program title must be at least 3 characters.");
       return;
     }
 
     const parsedDollars = Number(priceDollars);
-    const priceCents = Number.isFinite(parsedDollars) && parsedDollars > 0
-      ? Math.round(parsedDollars * 100)
-      : 7900;
-
-    idCounterRef.current += 1;
-    const programId =
-      program?.id ?? `prog-${slugify(cleanTitle)}-${idCounterRef.current}`;
-    const programSlug = program?.slug ?? slugify(cleanTitle);
-    const resolvedCover = coverUrl || "/images/program-strength.jpg";
-
-    const updatedProgram: Program = {
-      id: programId,
-      trainer_id: program?.trainer_id ?? TRAINERS[0].id,
-      slug: programSlug,
-      title: cleanTitle,
-      short_tagline:
-        tagline.trim() || "Structured coaching program with HD video lessons.",
-      description:
-        description.trim() ||
-        "Guided training block built by your Repwise personal trainer.",
-      category,
-      level,
-      cover_image_url: resolvedCover,
-      price_cents: priceCents,
-      published,
-      enrolled_count: program?.enrolled_count ?? 0,
-      outcomes: program?.outcomes ?? [
-        "Build consistent weekly training mechanics",
-        "Follow progressive video cues at your own pace",
-      ],
-      equipment: program?.equipment ?? ["Standard Gym Equipment"],
-      created_at: program?.created_at ?? "2026-12-28T12:00:00Z",
-      lessons: lessons.map((lesson, idx) => ({
-        ...lesson,
-        program_id: programId,
-        position: idx + 1,
-      })),
-    };
-
-    const result = savePrototypeProgram(updatedProgram);
-    if (!result.ok) {
-      toast.error(`Could not save program: ${result.error}`);
+    if (!Number.isFinite(parsedDollars) || parsedDollars < 0) {
+      toast.error("Please enter a valid price.");
       return;
     }
+    const priceCents = Math.round(parsedDollars * 100);
+    const resolvedCover = coverUrl.trim() || "/images/program-strength.jpg";
+    const resolvedDescription =
+      description.trim() ||
+      "Guided training block built by your Repwise personal trainer.";
+    const outcomes = parseListLines(outcomesText);
+    const equipment = parseCommaList(equipmentText);
 
-    toast.success(
-      isNew
-        ? published
-          ? `"${cleanTitle}" saved and published to the catalog.`
-          : `"${cleanTitle}" saved as a draft.`
-        : `"${cleanTitle}" changes saved.`
-    );
-    router.push("/dashboard/trainer");
+    setSavingProgram(true);
+    try {
+      if (isNew) {
+        const res = await fetch("/api/programs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: cleanTitle,
+            short_tagline: tagline.trim(),
+            description: resolvedDescription,
+            category,
+            level,
+            cover_image_url: resolvedCover,
+            price_cents: priceCents,
+            published,
+            outcomes,
+            equipment,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload?.program?.id) {
+          throw new Error(payload?.error || "Could not create program.");
+        }
+
+        const createdId = payload.program.id as string;
+        const createdSlug = payload.program.slug as string;
+
+        // Persist any lessons queued before saving the new program
+        for (const lesson of lessons) {
+          await fetch(`/api/programs/${createdId}/lessons`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: lesson.title,
+              description: lesson.description,
+              video_url: lesson.video_url,
+              poster_url: lesson.poster_url || resolvedCover,
+              imagekit_file_id: lesson.imagekit_file_id ?? null,
+              duration_seconds: lesson.duration_seconds,
+              is_preview: lesson.is_preview,
+            }),
+          });
+        }
+
+        setSavedProgramId(createdId);
+        setSavedSlug(createdSlug);
+
+        toast.success(
+          published
+            ? `"${cleanTitle}" published live to the catalog.`
+            : `"${cleanTitle}" saved as draft.`
+        );
+        router.push("/dashboard/trainer");
+        router.refresh();
+      } else {
+        const res = await fetch(`/api/programs/${savedProgramId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: cleanTitle,
+            short_tagline: tagline.trim(),
+            description: resolvedDescription,
+            category,
+            level,
+            cover_image_url: resolvedCover,
+            price_cents: priceCents,
+            published,
+            outcomes,
+            equipment,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload?.error || "Could not save program changes.");
+        }
+
+        toast.success(`"${cleanTitle}" saved to Postgres.`);
+        router.refresh();
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Save failed.");
+    } finally {
+      setSavingProgram(false);
+    }
   }
 
-  function handleAddLesson(e: React.FormEvent) {
+  async function handleDeleteProgram() {
+    if (!savedProgramId) return;
+    const confirmed = window.confirm(
+      `Delete "${title || "this program"}" and all of its lessons? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingProgram(true);
+    try {
+      const res = await fetch(`/api/programs/${savedProgramId}`, {
+        method: "DELETE",
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload?.error || "Could not delete program.");
+      }
+      toast.success("Program deleted.");
+      router.push("/dashboard/trainer");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Delete failed.");
+      setDeletingProgram(false);
+    }
+  }
+
+  async function handleAddLesson(e: React.FormEvent) {
     e.preventDefault();
-    if (!newLessonTitle.trim()) {
+    const cleanTitle = newLessonTitle.trim();
+    if (cleanTitle.length < 2) {
       toast.error("Please add a lesson title.");
       return;
     }
-    idCounterRef.current += 1;
-    const created: Lesson = {
-      id: `les-new-${idCounterRef.current}`,
-      program_id: program?.id ?? "draft",
-      title: newLessonTitle.trim(),
-      description:
-        newLessonDesc.trim() ||
-        "Technique breakdown and guided sets with coach cues.",
-      video_url:
-        newLessonVideo || "https://ik.imagekit.io/demo/sample-video.mp4",
+
+    const cleanVideo = newLessonVideo.trim();
+    if (
+      !cleanVideo ||
+      (!cleanVideo.startsWith("http") &&
+        !cleanVideo.startsWith("/api/storage/asset/"))
+    ) {
+      toast.error("Please upload a lesson video (or enter a valid video URL).");
+      return;
+    }
+
+    const durationMins = Number(newLessonDurationMin);
+    const durationSeconds =
+      Number.isFinite(durationMins) && durationMins > 0
+        ? Math.round(durationMins * 60)
+        : 540;
+
+    if (savedProgramId) {
+      setMutatingLesson(true);
+      try {
+        const res = await fetch(`/api/programs/${savedProgramId}/lessons`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: cleanTitle,
+            description: newLessonDesc.trim(),
+            video_url: cleanVideo,
+            poster_url: coverUrl || "/images/program-strength.jpg",
+            imagekit_file_id: newLessonFileId,
+            duration_seconds: durationSeconds,
+            is_preview: newLessonPreview,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload?.lesson) {
+          throw new Error(payload?.error || "Could not add lesson.");
+        }
+        setLessons((prev) => [...prev, payload.lesson as LessonItem]);
+        setNewLessonTitle("");
+        setNewLessonDesc("");
+        setNewLessonVideo("");
+        setNewLessonFileId(null);
+        setNewLessonPreview(false);
+        toast.success(`Added Lesson ${payload.lesson.position}: ${cleanTitle}`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to add lesson.");
+      } finally {
+        setMutatingLesson(false);
+      }
+      return;
+    }
+
+    // Program not created yet — queue locally until user clicks "Publish Program"
+    const draftLesson: LessonItem = {
+      id: `draft-${crypto.randomUUID()}`,
+      program_id: "draft",
+      title: cleanTitle,
+      description: newLessonDesc.trim(),
+      video_url: cleanVideo,
       poster_url: coverUrl || "/images/program-strength.jpg",
-      duration_seconds: 540,
+      imagekit_file_id: newLessonFileId,
+      duration_seconds: durationSeconds,
       position: lessons.length + 1,
       is_preview: newLessonPreview,
     };
-    setLessons((prev) => [...prev, created]);
+    setLessons((prev) => [...prev, draftLesson]);
     setNewLessonTitle("");
     setNewLessonDesc("");
     setNewLessonVideo("");
+    setNewLessonFileId(null);
     setNewLessonPreview(false);
-    toast.success(`Added Lesson ${created.position}: ${created.title}`);
+    toast.success(`Queued Lesson ${draftLesson.position} (will save with program)`);
   }
 
-  function moveLesson(index: number, delta: -1 | 1) {
+  async function moveLesson(index: number, delta: -1 | 1) {
     const target = index + delta;
     if (target < 0 || target >= lessons.length) return;
-    setLessons((prev) => {
-      const next = [...prev];
-      const [moved] = next.splice(index, 1);
-      next.splice(target, 0, moved);
-      return next.map((item, i) => ({ ...item, position: i + 1 }));
-    });
+
+    const next = [...lessons];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    const reordered = next.map((item, i) => ({ ...item, position: i + 1 }));
+    setLessons(reordered);
+
+    if (savedProgramId) {
+      setMutatingLesson(true);
+      try {
+        const res = await fetch(`/api/programs/${savedProgramId}/lessons`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderedIds: reordered.map((l) => l.id) }),
+        });
+        if (!res.ok) {
+          throw new Error("Could not persist lesson order.");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Reorder failed.");
+      } finally {
+        setMutatingLesson(false);
+      }
+    }
   }
 
-  function removeLesson(id: string) {
+  async function removeLesson(lessonId: string) {
+    if (savedProgramId && !lessonId.startsWith("draft-")) {
+      setMutatingLesson(true);
+      try {
+        const res = await fetch(
+          `/api/programs/${savedProgramId}/lessons?lessonId=${encodeURIComponent(lessonId)}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) {
+          throw new Error("Could not delete lesson.");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Delete failed.");
+        setMutatingLesson(false);
+        return;
+      } finally {
+        setMutatingLesson(false);
+      }
+    }
+
     setLessons((prev) =>
       prev
-        .filter((l) => l.id !== id)
+        .filter((l) => l.id !== lessonId)
         .map((item, i) => ({ ...item, position: i + 1 }))
     );
     toast.info("Lesson removed");
@@ -232,22 +409,39 @@ export function ProgramEditor({
               <>
                 Edit{" "}
                 <span className="text-[#4A7A07] dark:text-[#B8F227]">
-                  {program.title}
+                  {title || "Program"}
                 </span>
               </>
             )}
           </h1>
         </div>
 
-        {program && (
-          <Link
-            href={`/programs/${program.slug}`}
-            className="inline-flex h-10 items-center gap-1.5 self-start rounded-full border border-black/10 bg-white px-4 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
-          >
-            <Eye className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
-            View Live Player
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {savedSlug && (
+            <Link
+              href={`/programs/${savedSlug}`}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
+            >
+              <Eye className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
+              View Live Player
+            </Link>
+          )}
+          {savedProgramId && (
+            <button
+              type="button"
+              disabled={deletingProgram}
+              onClick={handleDeleteProgram}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-rose-500/25 bg-rose-500/10 px-4 text-xs font-bold text-rose-600 hover:bg-rose-500/15 disabled:opacity-50 cursor-pointer dark:text-rose-400"
+            >
+              {deletingProgram ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
+              Delete Program
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Program Metadata Form */}
@@ -283,8 +477,8 @@ export function ProgramEditor({
               <Input
                 id="prog-price"
                 type="number"
-                min={9}
-                max={999}
+                min={0}
+                max={5000}
                 required
                 value={priceDollars}
                 onChange={(e) => setPriceDollars(e.target.value)}
@@ -366,10 +560,43 @@ export function ProgramEditor({
           </label>
           <Textarea
             id="prog-desc"
+            required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Outline your training structure, progression cues, and expected results..."
           />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="prog-outcomes"
+              className="mb-1.5 block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
+            >
+              Key Outcomes (one per line)
+            </label>
+            <Textarea
+              id="prog-outcomes"
+              rows={3}
+              value={outcomesText}
+              onChange={(e) => setOutcomesText(e.target.value)}
+              placeholder={"Dial in squat & hinge mechanics\nBuild progressive weekly volume"}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="prog-equipment"
+              className="mb-1.5 block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
+            >
+              Equipment Needed (comma-separated)
+            </label>
+            <Input
+              id="prog-equipment"
+              value={equipmentText}
+              onChange={(e) => setEquipmentText(e.target.value)}
+              placeholder="Barbell & Rack, Dumbbells, Adjustable Bench"
+            />
+          </div>
         </div>
 
         <ImageKitUploader
@@ -408,9 +635,18 @@ export function ProgramEditor({
             </div>
           </button>
 
-          <Button type="submit" variant="obsidian" size="lg">
-            <Save className="h-4 w-4 text-[#B8F227] dark:text-[#426C07]" />
-            {isNew ? "Publish Program" : "Save Program Changes"}
+          <Button
+            type="submit"
+            variant="obsidian"
+            size="lg"
+            disabled={savingProgram}
+          >
+            {savingProgram ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4 text-[#B8F227] dark:text-[#426C07]" />
+            )}
+            {isNew ? "Create & Save Program" : "Save Program Changes"}
           </Button>
         </div>
       </form>
@@ -442,7 +678,7 @@ export function ProgramEditor({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#141619] font-mono text-xs font-bold text-[#B8F227] dark:bg-[#B8F227] dark:text-[#111315]">
-                    0{lesson.position}
+                    {String(lesson.position).padStart(2, "0")}
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -456,7 +692,7 @@ export function ProgramEditor({
                       )}
                     </div>
                     <p className="truncate text-xs text-[#525866] dark:text-[#A1AAB8]">
-                      {lesson.description}
+                      {lesson.description || lesson.video_url}
                     </p>
                   </div>
                 </div>
@@ -468,7 +704,7 @@ export function ProgramEditor({
                   <button
                     type="button"
                     onClick={() => moveLesson(idx, -1)}
-                    disabled={idx === 0}
+                    disabled={idx === 0 || mutatingLesson}
                     aria-label="Move lesson up"
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-black/8 text-[#111315] disabled:opacity-30 cursor-pointer dark:bg-[#1F252F] dark:border-white/10 dark:text-white"
                   >
@@ -477,7 +713,7 @@ export function ProgramEditor({
                   <button
                     type="button"
                     onClick={() => moveLesson(idx, 1)}
-                    disabled={idx === lessons.length - 1}
+                    disabled={idx === lessons.length - 1 || mutatingLesson}
                     aria-label="Move lesson down"
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-black/8 text-[#111315] disabled:opacity-30 cursor-pointer dark:bg-[#1F252F] dark:border-white/10 dark:text-white"
                   >
@@ -486,8 +722,9 @@ export function ProgramEditor({
                   <button
                     type="button"
                     onClick={() => removeLesson(lesson.id)}
+                    disabled={mutatingLesson}
                     aria-label="Delete lesson"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-black/8 text-[#E11D48] hover:bg-[#FFE4E6] cursor-pointer dark:bg-[#1F252F] dark:border-white/10 dark:hover:bg-rose-500/20"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-black/8 text-[#E11D48] hover:bg-[#FFE4E6] disabled:opacity-30 cursor-pointer dark:bg-[#1F252F] dark:border-white/10 dark:hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -506,7 +743,7 @@ export function ProgramEditor({
             Add New Video Lesson
           </p>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="les-title"
@@ -518,7 +755,7 @@ export function ProgramEditor({
                 id="les-title"
                 value={newLessonTitle}
                 onChange={(e) => setNewLessonTitle(e.target.value)}
-                placeholder="e.g. Lesson 6: Pause Bench Press Variations"
+                placeholder="e.g. Pause Bench Press Variations"
               />
             </div>
             <div>
@@ -535,12 +772,47 @@ export function ProgramEditor({
                 placeholder="Key technique focus for this video"
               />
             </div>
+            <div>
+              <label
+                htmlFor="les-duration"
+                className="mb-1.5 block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
+              >
+                Duration (minutes)
+              </label>
+              <Input
+                id="les-duration"
+                type="number"
+                min={1}
+                max={180}
+                value={newLessonDurationMin}
+                onChange={(e) => setNewLessonDurationMin(e.target.value)}
+              />
+            </div>
           </div>
 
           <ImageKitUploader
             kind="video"
-            onUploaded={(url) => setNewLessonVideo(url)}
+            onUploaded={(url, _name, fileId) => {
+              setNewLessonVideo(url);
+              setNewLessonFileId(fileId ?? null);
+            }}
           />
+
+          <div>
+            <label
+              htmlFor="les-video-url"
+              className="mb-1.5 block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
+            >
+              Video URL (auto-filled after ImageKit upload)
+            </label>
+            <Input
+              id="les-video-url"
+              type="url"
+              value={newLessonVideo}
+              onChange={(e) => setNewLessonVideo(e.target.value)}
+              placeholder="https://ik.imagekit.io/..."
+            />
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button
@@ -561,8 +833,17 @@ export function ProgramEditor({
               Unlock as Free Preview lesson for visitors
             </button>
 
-            <Button type="submit" variant="volt" size="md">
-              <Plus className="h-4 w-4" />
+            <Button
+              type="submit"
+              variant="volt"
+              size="md"
+              disabled={mutatingLesson}
+            >
+              {mutatingLesson ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )}
               Add Lesson to Playlist
             </Button>
           </div>

@@ -1,21 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
   ArrowRight,
   Award,
   Check,
   DollarSign,
   Dumbbell,
+  Loader2,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { authClient } from "@/lib/auth/client";
+import type { UserRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import type { UserRole } from "@/lib/mock-data";
 
 const SPECIALTIES = [
   "Strength & Hypertrophy",
@@ -25,29 +27,141 @@ const SPECIALTIES = [
 ];
 
 export default function OnboardingPage() {
-  const router = useRouter();
+  const { data: session } = authClient.useSession();
+
   const [role, setRole] = useState<UserRole>("client");
-  const [displayName, setDisplayName] = useState("Jordan Ellis");
-  const [headline, setHeadline] = useState(
-    "Strength & Hypertrophy Coach · CSCS Certified"
-  );
+  const [displayNameInput, setDisplayNameInput] = useState<string | null>(null);
+  const [headline, setHeadline] = useState("");
   const [specialty, setSpecialty] = useState(SPECIALTIES[0]);
   const [sessionRate, setSessionRate] = useState("95");
-  const [bio, setBio] = useState(
-    "Helping busy athletes build lean muscle, resilient joints, and consistent weekly training blocks."
-  );
+  const [bio, setBio] = useState("");
+  const [avatarUrlInput, setAvatarUrlInput] = useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  function handleComplete(e: React.FormEvent) {
-    e.preventDefault();
-    toast.success(
-      role === "trainer"
-        ? "Trainer profile live! Welcome to Trainer Studio."
-        : "Profile ready! Welcome to your training workspace."
-    );
-    router.push(
-      role === "trainer" ? "/dashboard/trainer" : "/dashboard/client"
-    );
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingPhoto(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "avatars");
+      const res = await fetch("/api/storage/upload", {
+        method: "POST",
+        body: form,
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload?.url) {
+        toast.error(payload?.error || "Could not upload photo.");
+        return;
+      }
+      setAvatarUrlInput(payload.url);
+      toast.success("Profile photo uploaded!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Upload failed. Please try again."
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+      e.target.value = "";
+    }
   }
+
+  const displayName = displayNameInput ?? session?.user?.name ?? "";
+  const avatarUrl = avatarUrlInput ?? session?.user?.image ?? "";
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let active = true;
+
+    fetch("/api/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.profile) return;
+        const p = payload.profile;
+        if (p.role === "trainer" || p.role === "client") setRole(p.role);
+        if (p.display_name) setDisplayNameInput(p.display_name);
+        if (p.headline) setHeadline(p.headline);
+        if (p.specialty) setSpecialty(p.specialty);
+        if (p.session_rate_cents > 0) {
+          setSessionRate(String(Math.round(p.session_rate_cents / 100)));
+        }
+        if (p.bio) setBio(p.bio);
+        if (p.avatar_url) setAvatarUrlInput(p.avatar_url);
+      })
+      .catch(() => {
+        // Non-fatal: user can fill form cleanly
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session?.user]);
+
+  async function handleComplete(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const rateDollars = Number(sessionRate);
+      const response = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role,
+          display_name: displayName.trim(),
+          avatar_url: avatarUrl.trim() || undefined,
+          headline: role === "trainer" ? headline.trim() : undefined,
+          specialty: role === "trainer" ? specialty : undefined,
+          bio: role === "trainer" ? bio.trim() : undefined,
+          session_rate_cents:
+            role === "trainer" && Number.isFinite(rateDollars)
+              ? Math.round(rateDollars * 100)
+              : 0,
+        }),
+      });
+
+      const payload = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const msg =
+          typeof payload?.error === "string"
+            ? payload.error
+            : "Could not save your profile. Please try again.";
+        setErrorMessage(msg);
+        toast.error(msg);
+        setIsSubmitting(false);
+        return;
+      }
+
+      toast.success(
+        role === "trainer"
+          ? "Trainer profile live! Welcome to Trainer Studio."
+          : "Profile ready! Welcome to your training workspace."
+      );
+
+      window.location.assign(
+        role === "trainer" ? "/dashboard/trainer" : "/dashboard/client"
+      );
+    } catch {
+      const msg = "Network error while saving your profile. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
+      setIsSubmitting(false);
+    }
+  }
+
+  const previewAvatar =
+    avatarUrl ||
+    (role === "trainer"
+      ? "/images/coach-marcus.jpg"
+      : "/images/coach-kenji.jpg");
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
@@ -61,6 +175,16 @@ export default function OnboardingPage() {
             Pick your role to enter your workspace.
           </p>
         </div>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
 
         <form onSubmit={handleComplete} className="mt-8 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -88,9 +212,10 @@ export default function OnboardingPage() {
                 <button
                   key={option.id}
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() => setRole(option.id)}
                   className={cn(
-                    "relative flex flex-col items-start rounded-[24px] border p-5 text-left transition-all cursor-pointer",
+                    "relative flex flex-col items-start rounded-[24px] border p-5 text-left transition-all cursor-pointer disabled:opacity-60",
                     active
                       ? "border-[#141619] bg-[#141619] text-white shadow-[0_16px_36px_-14px_rgba(17,19,21,0.5)] dark:border-[#B8F227] dark:bg-[#1E242E]"
                       : "border-black/10 bg-white text-[#111315] hover:border-black/25 dark:border-white/10 dark:bg-[#171B22] dark:text-white dark:hover:border-white/25"
@@ -151,14 +276,14 @@ export default function OnboardingPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-black/10 bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1F252F]">
                 <Image
-                  src={
-                    role === "trainer"
-                      ? "/images/coach-marcus.jpg"
-                      : "/images/coach-kenji.jpg"
-                  }
+                  src={previewAvatar}
                   alt="Avatar preview"
                   fill
                   sizes="64px"
+                  unoptimized={
+                    previewAvatar.startsWith("http") ||
+                    previewAvatar.startsWith("/api/")
+                  }
                   className="object-cover object-top"
                 />
               </div>
@@ -172,20 +297,31 @@ export default function OnboardingPage() {
                 <Input
                   id="ob-name"
                   required
+                  disabled={isSubmitting}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Your name"
+                  onChange={(e) => setDisplayNameInput(e.target.value)}
+                  placeholder="Jordan Ellis"
                 />
               </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoUpload}
+                className="sr-only"
+              />
               <button
                 type="button"
-                onClick={() =>
-                  toast.info("ImageKit avatar upload activates in Phase 5")
-                }
-                className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-2xl border border-black/10 bg-[#F7F8FA] px-4 text-xs font-bold text-[#111315] hover:bg-[#ECEFF3] cursor-pointer dark:border-white/12 dark:bg-[#1F252F] dark:text-white dark:hover:bg-[#272F3C]"
+                disabled={isUploadingPhoto || isSubmitting}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-2xl border border-black/10 bg-[#F7F8FA] px-4 text-xs font-bold text-[#111315] hover:bg-[#ECEFF3] disabled:opacity-60 cursor-pointer dark:border-white/12 dark:bg-[#1F252F] dark:text-white dark:hover:bg-[#272F3C]"
               >
-                <Upload className="h-3.5 w-3.5" />
-                Photo
+                {isUploadingPhoto ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" />
+                )}
+                {isUploadingPhoto ? "Uploading..." : "Photo"}
               </button>
             </div>
 
@@ -202,6 +338,7 @@ export default function OnboardingPage() {
                     <Input
                       id="ob-headline"
                       required
+                      disabled={isSubmitting}
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
                       placeholder="e.g. Strength & Mobility Coach · CSCS"
@@ -220,8 +357,9 @@ export default function OnboardingPage() {
                         id="ob-rate"
                         type="number"
                         min={20}
-                        max={500}
+                        max={5000}
                         required
+                        disabled={isSubmitting}
                         value={sessionRate}
                         onChange={(e) => setSessionRate(e.target.value)}
                         className="pl-8 font-mono font-bold"
@@ -241,6 +379,7 @@ export default function OnboardingPage() {
                         <button
                           key={item}
                           type="button"
+                          disabled={isSubmitting}
                           onClick={() => setSpecialty(item)}
                           className={cn(
                             "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
@@ -265,6 +404,7 @@ export default function OnboardingPage() {
                   </label>
                   <Textarea
                     id="ob-bio"
+                    disabled={isSubmitting}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Share your coaching style and experience..."
@@ -274,11 +414,26 @@ export default function OnboardingPage() {
             )}
           </div>
 
-          <Button type="submit" variant="obsidian" size="lg" className="w-full">
-            {role === "trainer"
-              ? "Launch Trainer Studio"
-              : "Enter Client Workspace"}
-            <ArrowRight className="h-4 w-4" />
+          <Button
+            type="submit"
+            variant="obsidian"
+            size="lg"
+            disabled={isSubmitting}
+            className="w-full"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Saving profile...
+              </>
+            ) : (
+              <>
+                {role === "trainer"
+                  ? "Launch Trainer Studio"
+                  : "Enter Client Workspace"}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
           </Button>
         </form>
       </div>

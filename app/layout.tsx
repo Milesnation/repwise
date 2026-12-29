@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { AppChrome } from "@/components/layout/app-chrome";
+import { RealtimeRoot } from "@/components/layout/realtime-root";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { LenisProvider } from "@/components/motion/lenis-provider";
+import { SentryUserSync } from "@/components/sentry/sentry-user-sync";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -37,9 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--ink)] overflow-x-clip">
         <ThemeProvider>
-          <LenisProvider>
-            <AppChrome>{children}</AppChrome>
-          </LenisProvider>
+          <SentryUserSync />
+          <RealtimeRoot>
+            <LenisProvider>
+              <AppChrome>{children}</AppChrome>
+            </LenisProvider>
+          </RealtimeRoot>
           <Toaster
             position="bottom-right"
             toastOptions={{

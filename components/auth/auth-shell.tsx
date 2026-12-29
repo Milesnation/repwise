@@ -2,39 +2,159 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { authClient, extractAuthErrorMessage } from "@/lib/auth/client";
 
 interface AuthFormProps {
   mode: "sign-in" | "sign-up";
 }
 
-export function AuthShell({ mode }: AuthFormProps) {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("jordan@repwise.fit");
-  const [password, setPassword] = useState("••••••••••••");
-  const [showPassword, setShowPassword] = useState(false);
+function getSafeRedirect(raw: string | null, fallback: string): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return fallback;
+  }
+  return trimmed;
+}
 
+export function AuthShell({ mode }: AuthFormProps) {
+  const searchParams = useSearchParams();
   const isSignUp = mode === "sign-up";
 
-  function handleSubmit(e: React.FormEvent) {
+  const redirectTo = getSafeRedirect(
+    searchParams.get("redirectTo") ?? searchParams.get("callbackURL"),
+    isSignUp ? "/onboarding" : "/dashboard"
+  );
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const isBusy = isSubmitting || isGoogleLoading;
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    toast.success(
-      isSignUp
-        ? "Account created! Let's set up your profile."
-        : "Welcome back to Repwise!"
-    );
-    router.push(isSignUp ? "/onboarding" : "/dashboard/client");
+    setErrorMessage(null);
+
+    const trimmedEmail = email.trim();
+    const trimmedName = name.trim();
+
+    if (isSignUp && trimmedName.length < 2) {
+      setErrorMessage("Please enter your full name (at least 2 characters).");
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMessage("Password must be at least 8 characters long.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      if (isSignUp) {
+        const result = await authClient.signUp.email({
+          name: trimmedName,
+          email: trimmedEmail,
+          password,
+        });
+
+        if (result?.error) {
+          const msg = extractAuthErrorMessage(
+            result.error,
+            "Unable to create your account. Please check your details."
+          );
+          setErrorMessage(msg);
+          toast.error(msg);
+          setIsSubmitting(false);
+          return;
+        }
+
+        toast.success("Account created! Let's set up your Repwise profile.");
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Intentional full reload on auth transition for Neon Realtime state reset
+        window.location.assign("/onboarding");
+        return;
+      }
+
+      const result = await authClient.signIn.email({
+        email: trimmedEmail,
+        password,
+      });
+
+      if (result?.error) {
+        const msg = extractAuthErrorMessage(
+          result.error,
+          "Invalid email or password."
+        );
+        setErrorMessage(msg);
+        toast.error(msg);
+        setIsSubmitting(false);
+        return;
+      }
+
+      toast.success("Welcome back to Repwise!");
+      window.location.assign(redirectTo);
+    } catch (err) {
+      const msg = extractAuthErrorMessage(
+        err,
+        isSignUp
+          ? "Unable to create your account right now."
+          : "Invalid email or password."
+      );
+      setErrorMessage(msg);
+      toast.error(msg);
+      setIsSubmitting(false);
+    }
   }
 
-  function handleGoogle() {
-    toast.success("Signed in with Google (UI Preview)");
-    router.push(isSignUp ? "/onboarding" : "/dashboard/client");
+  async function handleGoogle() {
+    setErrorMessage(null);
+    setIsGoogleLoading(true);
+
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: redirectTo,
+      });
+
+      if (result?.error) {
+        const msg = extractAuthErrorMessage(
+          result.error,
+          "Google sign-in could not be started."
+        );
+        setErrorMessage(msg);
+        toast.error(msg);
+        setIsGoogleLoading(false);
+      }
+    } catch (err) {
+      const msg = extractAuthErrorMessage(
+        err,
+        "Google sign-in failed. Verify Neon Auth is configured."
+      );
+      setErrorMessage(msg);
+      toast.error(msg);
+      setIsGoogleLoading(false);
+    }
   }
 
   return (
@@ -67,30 +187,54 @@ export function AuthShell({ mode }: AuthFormProps) {
               </p>
             </div>
 
+            {errorMessage && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-2xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
+              >
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={handleGoogle}
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-black/10 bg-white text-sm font-semibold text-[#111315] shadow-xs transition-all hover:border-black/20 hover:bg-[#FAFAFA] cursor-pointer dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
+              disabled={isBusy}
+              className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-black/10 bg-white text-sm font-semibold text-[#111315] shadow-xs transition-all hover:border-black/20 hover:bg-[#FAFAFA] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
             >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  fill="#EA4335"
-                />
-              </svg>
-              Continue with Google
+              {isGoogleLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    fill="#4285F4"
+                  />
+                  <path
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    fill="#34A853"
+                  />
+                  <path
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                    fill="#FBBC05"
+                  />
+                  <path
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                    fill="#EA4335"
+                  />
+                </svg>
+              )}
+              {isGoogleLoading
+                ? "Connecting to Google..."
+                : "Continue with Google"}
             </button>
 
             <div className="relative flex items-center py-1">
@@ -116,6 +260,7 @@ export function AuthShell({ mode }: AuthFormProps) {
                       id="auth-name"
                       autoComplete="name"
                       required
+                      disabled={isBusy}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jordan Ellis"
@@ -139,6 +284,7 @@ export function AuthShell({ mode }: AuthFormProps) {
                     type="email"
                     autoComplete="email"
                     required
+                    disabled={isBusy}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -148,12 +294,22 @@ export function AuthShell({ mode }: AuthFormProps) {
               </div>
 
               <div>
-                <label
-                  htmlFor="auth-password"
-                  className="mb-1.5 block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
-                >
-                  Password
-                </label>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label
+                    htmlFor="auth-password"
+                    className="block text-xs font-bold text-[#111315] dark:text-[#E5E9F0]"
+                  >
+                    Password
+                  </label>
+                  {!isSignUp && (
+                    <Link
+                      href="/auth/forgot-password"
+                      className="text-xs font-semibold text-[#4A7A07] hover:underline dark:text-[#B8F227]"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
                   <Input
@@ -161,6 +317,8 @@ export function AuthShell({ mode }: AuthFormProps) {
                     type={showPassword ? "text" : "password"}
                     autoComplete={isSignUp ? "new-password" : "current-password"}
                     required
+                    minLength={8}
+                    disabled={isBusy}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
@@ -181,9 +339,27 @@ export function AuthShell({ mode }: AuthFormProps) {
                 </div>
               </div>
 
-              <Button type="submit" variant="obsidian" size="lg" className="w-full">
-                {isSignUp ? "Continue to Onboarding" : "Sign In"}
-                <ArrowRight className="h-4 w-4" />
+              <Button
+                type="submit"
+                variant="obsidian"
+                size="lg"
+                disabled={isBusy}
+                className="w-full"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    {isSignUp ? "Creating account..." : "Signing in..."}
+                  </>
+                ) : (
+                  <>
+                    {isSignUp ? "Create Account" : "Sign In"}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </>
+                )}
               </Button>
             </form>
 
@@ -198,10 +374,10 @@ export function AuthShell({ mode }: AuthFormProps) {
                 </Link>
               </span>
               <Link
-                href="/dashboard/trainer"
+                href="/"
                 className="font-semibold text-[#4A7A07] hover:underline dark:text-[#B8F227]"
               >
-                Trainer Studio →
+                Explore Programs →
               </Link>
             </div>
           </div>
