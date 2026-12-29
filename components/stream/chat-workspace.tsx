@@ -253,22 +253,22 @@ export function ChatWorkspace() {
 
       <div className="glass-band grid min-h-[640px] flex-1 overflow-hidden rounded-[30px] lg:grid-cols-12">
         {/* LEFT PANE */}
-        <aside className="flex flex-col border-b border-black/[0.06] bg-white/75 lg:col-span-4 lg:border-b-0 lg:border-r xl:col-span-3 dark:border-white/[0.08] dark:bg-[#12151B]/90">
-          <div className="p-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+        <aside className="flex min-w-0 flex-col border-b border-black/[0.06] bg-white/75 lg:col-span-4 lg:border-b-0 lg:border-r xl:col-span-3 dark:border-white/[0.08] dark:bg-[#12151B]/90">
+          <div className="px-3 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" aria-hidden="true" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search conversations..."
                 aria-label="Search conversations"
-                className="h-10 w-full rounded-full border border-black/8 bg-[#F4F6F8] pl-9 pr-4 text-xs text-[#111315] placeholder:text-[#767E8C] focus:border-[#5D940D] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#7B8494] dark:focus:border-[#B8F227]"
+                className="h-10 w-full rounded-full border border-black/8 bg-[#F4F6F8] pl-9 pr-4 text-xs text-[#111315] placeholder:text-[#5B6370] focus:border-[#4A7A07] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#8C95A6] dark:focus:border-[#B8F227]"
               />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <div className="flex-1 overflow-y-auto p-3 space-y-1">
             {filteredConvs.map((conv) => {
               const active = conv.id === activeConv?.id;
               const lastMsg = conv.messages[conv.messages.length - 1];
@@ -276,9 +276,10 @@ export function ChatWorkspace() {
                 <button
                   key={conv.id}
                   type="button"
+                  aria-current={active ? "true" : undefined}
                   onClick={() => selectConversation(conv.id)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-all cursor-pointer",
+                    "flex w-full min-w-0 items-center gap-3 rounded-2xl p-3 text-left transition-all cursor-pointer",
                     active
                       ? "bg-[#141619] text-white shadow-md dark:bg-[#222832]"
                       : "hover:bg-[#F3F5F7] text-[#111315] dark:text-[#F4F6F9] dark:hover:bg-white/[0.05]"
@@ -304,10 +305,10 @@ export function ChatWorkspace() {
                       </p>
                       <span
                         className={cn(
-                          "font-mono text-[10px] shrink-0",
+                          "font-mono text-[11px] shrink-0",
                           active
-                            ? "text-white/60"
-                            : "text-[#767E8C] dark:text-[#7B8494]"
+                            ? "text-white/75"
+                            : "text-[#5B6370] dark:text-[#8C95A6]"
                         )}
                       >
                         {conv.last_message_time}
@@ -315,10 +316,10 @@ export function ChatWorkspace() {
                     </div>
                     <p
                       className={cn(
-                        "mt-0.5 truncate text-[11px]",
+                        "mt-0.5 truncate text-xs",
                         active
-                          ? "text-white/75"
-                          : "text-[#525866] dark:text-[#A1AAB8]"
+                          ? "text-white/80"
+                          : "text-[#4A515D] dark:text-[#A6AFBE]"
                       )}
                     >
                       {lastMsg?.text}
@@ -326,7 +327,7 @@ export function ChatWorkspace() {
                   </div>
 
                   {conv.unread_count > 0 && !active && (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B8F227] px-1.5 font-mono text-[10px] font-extrabold text-[#111315]">
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B8F227] px-1.5 font-mono text-[11px] font-extrabold text-[#111315]">
                       {conv.unread_count}
                     </span>
                   )}
@@ -335,8 +336,8 @@ export function ChatWorkspace() {
             })}
 
             {unmessagedTrainers.length > 0 && (
-              <div className="mt-4 border-t border-black/[0.06] pt-3 px-2 dark:border-white/[0.08]">
-                <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#767E8C] dark:text-[#7B8494]">
+              <div className="mt-4 border-t border-black/[0.06] pt-3 px-1 dark:border-white/[0.08]">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#5B6370] dark:text-[#8C95A6]">
                   Start New Coach Chat
                 </p>
                 {unmessagedTrainers.map((t) => (
@@ -358,7 +359,7 @@ export function ChatWorkspace() {
                         {t.display_name}
                       </span>
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                   </button>
                 ))}
               </div>
@@ -370,31 +371,31 @@ export function ChatWorkspace() {
         {activeConv && (
           <section
             className={cn(
-              "flex flex-col bg-[#F9FAFB]/70 dark:bg-[#0D1015]/80",
+              "flex min-w-0 flex-col bg-[#F9FAFB]/70 dark:bg-[#0D1015]/80",
               activeThreadMsg
                 ? "lg:col-span-5 xl:col-span-5"
                 : "lg:col-span-8 xl:col-span-9"
             )}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white px-5 py-3.5 dark:border-white/[0.08] dark:bg-[#12151B]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white px-4 py-3.5 sm:px-5 dark:border-white/[0.08] dark:bg-[#12151B]">
               <div className="flex items-center gap-3 min-w-0">
                 <Image
                   src={activeConv.participant_avatar}
                   alt={activeConv.participant_name}
                   width={40}
                   height={40}
-                  className="h-10 w-10 rounded-full object-cover"
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
                 />
                 <div className="min-w-0">
                   <Link
                     href={`/trainers/${activeConv.participant_id}`}
-                    className="truncate text-sm font-extrabold text-[#111315] hover:text-[#5D940D] dark:text-white dark:hover:text-[#B8F227]"
+                    className="block truncate text-sm font-extrabold text-[#111315] hover:text-[#4A7A07] dark:text-white dark:hover:text-[#B8F227]"
                   >
                     {activeConv.participant_name}
                   </Link>
-                  <p className="text-[11px] font-medium text-[#525866] dark:text-[#A1AAB8]">
+                  <p className="truncate text-xs font-medium text-[#4A515D] dark:text-[#A6AFBE]">
                     {activeConv.participant_specialty} ·{" "}
-                    <span className="text-[#5D940D] dark:text-[#B8F227]">
+                    <span className="text-[#4A7A07] dark:text-[#B8F227]">
                       {activeConv.online ? "Online" : "Typically replies in 15m"}
                     </span>
                   </p>
@@ -415,14 +416,14 @@ export function ChatWorkspace() {
                     href={`/trainers/${activeConv.participant_id}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
                   >
-                    <Video className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                    <Video className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                     Book 1-on-1
                   </Link>
                 )}
               </div>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
               {activeConv.messages.map((msg) => {
                 const isMine = msg.sender_id === DEMO_CLIENT.id;
                 const replyCount = msg.thread_replies?.length ?? 0;
@@ -431,7 +432,7 @@ export function ChatWorkspace() {
                   <div
                     key={msg.id}
                     className={cn(
-                      "group flex gap-3",
+                      "group flex min-w-0 gap-3",
                       isMine ? "flex-row-reverse" : "flex-row"
                     )}
                   >
@@ -445,27 +446,27 @@ export function ChatWorkspace() {
 
                     <div
                       className={cn(
-                        "max-w-[82%] space-y-1.5",
+                        "min-w-0 max-w-[82%] space-y-1.5",
                         isMine
                           ? "items-end flex flex-col"
                           : "items-start flex flex-col"
                       )}
                     >
-                      <div className="flex items-center gap-2 text-[11px]">
+                      <div className="flex items-center gap-2 text-xs">
                         <span className="font-bold text-[#111315] dark:text-white">
                           {isMine ? "You" : msg.sender_name}
                         </span>
-                        <span className="font-mono text-[10px] text-[#767E8C] dark:text-[#7B8494]">
+                        <span className="font-mono text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
                           {msg.time}
                         </span>
                       </div>
 
                       <div
                         className={cn(
-                          "relative rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-xs",
+                          "relative max-w-full rounded-2xl px-4 py-3 text-sm leading-relaxed break-words",
                           isMine
                             ? "rounded-tr-sm bg-[#141619] text-white dark:bg-[#B8F227] dark:text-[#111315]"
-                            : "rounded-tl-sm bg-white text-[#111315] border border-black/[0.06] dark:bg-[#171B22] dark:text-[#F4F6F9] dark:border-white/[0.08]"
+                            : "rounded-tl-sm bg-[#EFF2F6] text-[#111315] dark:bg-[#1B2029] dark:text-[#F4F6F9]"
                         )}
                       >
                         {msg.quoted && (
@@ -473,17 +474,17 @@ export function ChatWorkspace() {
                             className={cn(
                               "mb-2 rounded-xl px-3 py-1.5 text-xs",
                               isMine
-                                ? "bg-white/10 text-white/80 dark:bg-black/10 dark:text-[#111315]/80"
-                                : "bg-[#F3F5F7] text-[#525866] dark:bg-[#1F252F] dark:text-[#A1AAB8]"
+                                ? "bg-white/10 text-white/85 dark:bg-black/10 dark:text-[#111315]/85"
+                                : "bg-white/80 text-[#4A515D] dark:bg-white/[0.06] dark:text-[#A6AFBE]"
                             )}
                           >
-                            <p className="font-bold text-[10px] uppercase tracking-wider opacity-75">
+                            <p className="font-bold text-[11px] uppercase tracking-wider opacity-80">
                               Replying to {msg.quoted.sender_name}
                             </p>
                             <p className="line-clamp-1">{msg.quoted.text}</p>
                           </div>
                         )}
-                        <p>{msg.text}</p>
+                        <p className="break-words">{msg.text}</p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -495,12 +496,12 @@ export function ChatWorkspace() {
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold transition-colors cursor-pointer",
                               r.reactedByMe
-                                ? "border-[#5D940D] bg-[#EDFBD0] text-[#111315] dark:border-[#B8F227] dark:bg-[#B8F227]/20 dark:text-white"
-                                : "border-black/10 bg-white text-[#525866] hover:border-black/20 dark:border-white/12 dark:bg-[#171B22] dark:text-[#A1AAB8]"
+                                ? "border-[#4A7A07] bg-[#EDFBD0] text-[#111315] dark:border-[#B8F227] dark:bg-[#B8F227]/20 dark:text-white"
+                                : "border-black/10 bg-white text-[#4A515D] hover:border-black/20 dark:border-white/12 dark:bg-[#171B22] dark:text-[#A6AFBE]"
                             )}
                           >
                             <span>{r.emoji}</span>
-                            <span className="font-mono text-[10px]">
+                            <span className="font-mono text-[11px]">
                               {r.count}
                             </span>
                           </button>
@@ -595,7 +596,7 @@ export function ChatWorkspace() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-[#F7F8FA] p-1.5 pl-3 focus-within:border-[#5D940D] focus-within:bg-white dark:border-white/12 dark:bg-[#1A1F27] dark:focus-within:border-[#B8F227]">
+              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-[#F7F8FA] p-1.5 pl-3 focus-within:border-[#4A7A07] focus-within:bg-white dark:border-white/12 dark:bg-[#1A1F27] dark:focus-within:border-[#B8F227]">
                 <button
                   type="button"
                   onClick={() =>
@@ -610,8 +611,9 @@ export function ChatWorkspace() {
                   type="text"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
+                  aria-label={`Message ${activeConv.participant_name}`}
                   placeholder={`Message ${activeConv.participant_name}...`}
-                  className="w-full bg-transparent text-sm text-[#111315] placeholder:text-[#767E8C] focus:outline-none dark:text-white dark:placeholder:text-[#7B8494]"
+                  className="w-full min-w-0 bg-transparent text-sm text-[#111315] placeholder:text-[#5B6370] focus:outline-none dark:text-white dark:placeholder:text-[#8C95A6]"
                 />
                 <button
                   type="submit"
@@ -627,13 +629,13 @@ export function ChatWorkspace() {
 
         {/* RIGHT PANE: Thread Drawer */}
         {activeThreadMsg && (
-          <aside className="flex flex-col border-t border-black/[0.06] bg-white lg:col-span-3 lg:border-l lg:border-t-0 xl:col-span-4 dark:border-white/[0.08] dark:bg-[#12151B]">
+          <aside className="flex min-w-0 flex-col border-t border-black/[0.06] bg-white lg:col-span-3 lg:border-l lg:border-t-0 xl:col-span-4 dark:border-white/[0.08] dark:bg-[#12151B]">
             <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3.5 dark:border-white/[0.08]">
               <div>
                 <h2 className="text-sm font-extrabold text-[#111315] dark:text-white">
                   Thread
                 </h2>
-                <p className="text-[11px] text-[#767E8C] dark:text-[#A1AAB8]">
+                <p className="text-xs text-[#5B6370] dark:text-[#A6AFBE]">
                   {activeThreadMsg.thread_replies?.length ?? 0} replies
                 </p>
               </div>
@@ -660,7 +662,7 @@ export function ChatWorkspace() {
                   <span className="font-extrabold text-[#111315] dark:text-white">
                     {activeThreadMsg.sender_name}
                   </span>
-                  <span className="font-mono text-[10px] text-[#767E8C] dark:text-[#7B8494]">
+                  <span className="font-mono text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
                     {activeThreadMsg.time}
                   </span>
                 </div>
@@ -671,7 +673,7 @@ export function ChatWorkspace() {
 
               <div className="space-y-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
                 {(activeThreadMsg.thread_replies ?? []).length === 0 ? (
-                  <p className="py-4 text-center text-xs text-[#767E8C] dark:text-[#7B8494]">
+                  <p className="py-4 text-center text-xs text-[#5B6370] dark:text-[#8C95A6]">
                     No thread replies yet.
                   </p>
                 ) : (
@@ -684,16 +686,16 @@ export function ChatWorkspace() {
                         height={28}
                         className="h-7 w-7 shrink-0 rounded-full object-cover"
                       />
-                      <div className="flex-1 rounded-2xl border border-black/[0.06] bg-white p-3 text-xs dark:border-white/[0.08] dark:bg-[#171B22]">
-                        <div className="flex items-center justify-between">
+                      <div className="min-w-0 flex-1 rounded-2xl bg-[#F4F6F8] p-3 text-xs dark:bg-[#1A1F27]">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-[#111315] dark:text-white">
                             {reply.sender_name}
                           </span>
-                          <span className="font-mono text-[10px] text-[#767E8C] dark:text-[#7B8494]">
+                          <span className="font-mono text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
                             {reply.time}
                           </span>
                         </div>
-                        <p className="mt-1 leading-relaxed text-[#525866] dark:text-[#A1AAB8]">
+                        <p className="mt-1 leading-relaxed break-words text-[#4A515D] dark:text-[#A6AFBE]">
                           {reply.text}
                         </p>
                       </div>
@@ -707,13 +709,14 @@ export function ChatWorkspace() {
               onSubmit={handleSendThreadReply}
               className="border-t border-black/[0.06] p-3 dark:border-white/[0.08]"
             >
-              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-[#F7F8FA] p-1 pl-3.5 focus-within:border-[#5D940D] focus-within:bg-white dark:border-white/12 dark:bg-[#1A1F27] dark:focus-within:border-[#B8F227]">
+              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-[#F7F8FA] p-1 pl-3.5 focus-within:border-[#4A7A07] focus-within:bg-white dark:border-white/12 dark:bg-[#1A1F27] dark:focus-within:border-[#B8F227]">
                 <input
                   type="text"
                   value={threadDraft}
                   onChange={(e) => setThreadDraft(e.target.value)}
+                  aria-label="Reply in thread"
                   placeholder="Reply in thread..."
-                  className="w-full bg-transparent text-xs text-[#111315] placeholder:text-[#767E8C] focus:outline-none dark:text-white dark:placeholder:text-[#7B8494]"
+                  className="w-full min-w-0 bg-transparent text-xs text-[#111315] placeholder:text-[#5B6370] focus:outline-none dark:text-white dark:placeholder:text-[#8C95A6]"
                 />
                 <button
                   type="submit"

@@ -55,9 +55,9 @@ export default function OnboardingPage() {
         <div className="space-y-2 text-center">
           <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white sm:text-4xl">
             How will you use{" "}
-            <span className="text-[#5D940D] dark:text-[#B8F227]">Repwise?</span>
+            <span className="text-[#4A7A07] dark:text-[#B8F227]">Repwise?</span>
           </h1>
-          <p className="mx-auto max-w-md text-sm text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="mx-auto max-w-md text-sm text-[#5B6370] dark:text-[#A1AAB8]">
             Pick your role to enter your workspace.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function OnboardingPage() {
                       "mt-4 text-[11px] font-bold uppercase tracking-wider",
                       active
                         ? "text-[#B8F227]"
-                        : "text-[#5D940D] dark:text-[#B8F227]"
+                        : "text-[#4A7A07] dark:text-[#B8F227]"
                     )}
                   >
                     {option.subtitle}
@@ -215,7 +215,7 @@ export default function OnboardingPage() {
                       1-on-1 Rate (60 min)
                     </label>
                     <div className="relative">
-                      <DollarSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+                      <DollarSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
                       <Input
                         id="ob-rate"
                         type="number"

@@ -120,14 +120,14 @@ export function CheckoutSuccessContent() {
             {type === "booking" ? (
               <>
                 1-on-1 Session{" "}
-                <span className="text-[#5D940D] dark:text-[#B8F227]">
+                <span className="text-[#4A7A07] dark:text-[#B8F227]">
                   Confirmed
                 </span>
               </>
             ) : (
               <>
                 Program{" "}
-                <span className="text-[#5D940D] dark:text-[#B8F227]">
+                <span className="text-[#4A7A07] dark:text-[#B8F227]">
                   Unlocked
                 </span>
               </>
@@ -157,7 +157,7 @@ export function CheckoutSuccessContent() {
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5D940D] dark:text-[#B8F227]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#4A7A07] dark:text-[#B8F227]">
                 {type === "booking"
                   ? "60-Min 1-on-1 Coaching"
                   : `${program.lessons.length} Video Lessons`}
@@ -169,7 +169,7 @@ export function CheckoutSuccessContent() {
               </p>
               {type === "booking" ? (
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[#525866] dark:text-[#A1AAB8]">
-                  <CalendarClock className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                  <CalendarClock className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                   {displayDate} · {displaySlot}
                 </p>
               ) : (
@@ -182,13 +182,13 @@ export function CheckoutSuccessContent() {
               <p className="font-mono text-lg font-extrabold tabular-nums text-[#111315] dark:text-white">
                 {formatCurrency(amountCents)}
               </p>
-              <p className="text-[10px] font-bold uppercase text-[#5D940D] dark:text-[#B8F227]">
+              <p className="text-[11px] font-bold uppercase text-[#4A7A07] dark:text-[#B8F227]">
                 Paid
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 text-xs text-[#767E8C] dark:border-white/[0.08] dark:text-[#7B8494]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 text-xs text-[#5B6370] dark:border-white/[0.08] dark:text-[#8C95A6]">
             <span className="font-mono">REF: cs_test_repwise_98a4f2</span>
             {type === "booking" && resolvedBooking && (
               <span className="font-mono text-[#111315] dark:text-[#E5E9F0]">
@@ -221,7 +221,7 @@ export function CheckoutSuccessContent() {
             href={`/messages?trainer=${trainer.id}`}
             className="flex h-12 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-bold text-[#111315] transition-colors hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
           >
-            <MessageSquare className="h-4 w-4 text-[#5D940D] dark:text-[#B8F227]" />
+            <MessageSquare className="h-4 w-4 text-[#4A7A07] dark:text-[#B8F227]" />
             Message {trainer.display_name.split(" ")[0]}
           </Link>
         </div>

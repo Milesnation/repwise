@@ -13,7 +13,6 @@ import {
   Video,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   INITIAL_TRAINER_PAYMENTS,
@@ -127,16 +126,12 @@ export function LiveTrainerDashboard() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 space-y-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <Badge variant="live">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B8F227] animate-pulse" />
-            Live Sync
-          </Badge>
+        <div className="space-y-1.5">
           <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white sm:text-4xl">
             Trainer{" "}
-            <span className="text-[#5D940D] dark:text-[#B8F227]">Studio</span>
+            <span className="text-[#4A7A07] dark:text-[#B8F227]">Studio</span>
           </h1>
-          <p className="text-sm text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="text-sm text-[#5B6370] dark:text-[#A6AFBE]">
             {trainer.display_name} · {trainer.specialty}
           </p>
         </div>
@@ -164,21 +159,21 @@ export function LiveTrainerDashboard() {
               "ring-2 ring-[#B8F227] bg-[#F8FEEB] dark:bg-[#1B2412]"
           )}
         >
-          <p className="text-xs font-medium text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="text-xs font-medium text-[#5B6370] dark:text-[#A1AAB8]">
             December Revenue
           </p>
           <div className="mt-1.5 flex items-baseline gap-2">
             <p className="font-mono text-3xl font-extrabold tabular-nums text-[#111315] dark:text-white">
               {formatCurrency(totalEarningsCents)}
             </p>
-            <span className="font-mono text-xs font-bold text-[#5D940D] dark:text-[#B8F227]">
+            <span className="font-mono text-xs font-bold text-[#4A7A07] dark:text-[#B8F227]">
               +15%
             </span>
           </div>
         </div>
 
         <div className="card-elevated rounded-[22px] p-5">
-          <p className="text-xs font-medium text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="text-xs font-medium text-[#5B6370] dark:text-[#A1AAB8]">
             Active Clients
           </p>
           <p className="mt-1.5 font-mono text-3xl font-extrabold tabular-nums text-[#111315] dark:text-white">
@@ -187,7 +182,7 @@ export function LiveTrainerDashboard() {
         </div>
 
         <div className="card-elevated rounded-[22px] p-5">
-          <p className="text-xs font-medium text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="text-xs font-medium text-[#5B6370] dark:text-[#A1AAB8]">
             Upcoming 1-on-1s
           </p>
           <p className="mt-1.5 font-mono text-3xl font-extrabold tabular-nums text-[#111315] dark:text-white">
@@ -196,7 +191,7 @@ export function LiveTrainerDashboard() {
         </div>
 
         <div className="card-elevated rounded-[22px] p-5">
-          <p className="text-xs font-medium text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="text-xs font-medium text-[#5B6370] dark:text-[#A1AAB8]">
             Programs
           </p>
           <p className="mt-1.5 font-mono text-3xl font-extrabold tabular-nums text-[#111315] dark:text-white">
@@ -205,7 +200,11 @@ export function LiveTrainerDashboard() {
         </div>
       </div>
 
-      <div className="inline-flex items-center gap-1 rounded-full bg-white p-1 border border-black/8 dark:bg-[#171B22] dark:border-white/10">
+      <div
+        role="tablist"
+        aria-label="Trainer studio views"
+        className="inline-flex items-center gap-1 rounded-full bg-white p-1 border border-black/8 dark:bg-[#171B22] dark:border-white/10"
+      >
         {(
           [
             { id: "overview" as const, label: "Overview" },
@@ -222,12 +221,14 @@ export function LiveTrainerDashboard() {
           <button
             key={item.id}
             type="button"
+            role="tab"
+            aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
               "rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer",
               tab === item.id
                 ? "bg-[#141619] text-white dark:bg-[#B8F227] dark:text-[#111315]"
-                : "text-[#525866] hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
+                : "text-[#4A515D] hover:text-[#111315] dark:text-[#A6AFBE] dark:hover:text-white"
             )}
           >
             {item.label}
@@ -243,7 +244,7 @@ export function LiveTrainerDashboard() {
                 <h2 className="text-base font-bold text-[#111315] dark:text-white">
                   Monthly Revenue
                 </h2>
-                <span className="text-xs text-[#767E8C] dark:text-[#7B8494]">
+                <span className="text-xs text-[#5B6370] dark:text-[#8C95A6]">
                   Last 6 months
                 </span>
               </div>
@@ -264,7 +265,7 @@ export function LiveTrainerDashboard() {
                       key={bar.month}
                       className="flex h-full flex-col items-center justify-end gap-2"
                     >
-                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#767E8C] dark:text-[#A1AAB8]">
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#5B6370] dark:text-[#A1AAB8]">
                         ${Math.round(amount).toLocaleString()}
                       </span>
                       <div className="relative flex w-full flex-1 items-end justify-center">
@@ -283,7 +284,7 @@ export function LiveTrainerDashboard() {
                           "text-xs font-semibold",
                           isCurrent
                             ? "text-[#111315] dark:text-white"
-                            : "text-[#767E8C] dark:text-[#7B8494]"
+                            : "text-[#5B6370] dark:text-[#8C95A6]"
                         )}
                       >
                         {bar.month}
@@ -317,8 +318,8 @@ export function LiveTrainerDashboard() {
                         <p className="text-sm font-bold text-[#111315] dark:text-white">
                           {booking.client_name}
                         </p>
-                        <p className="flex items-center gap-1.5 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
-                          <CalendarClock className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                        <p className="flex items-center gap-1.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
+                          <CalendarClock className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                           {booking.date_label} · {booking.time_label}
                         </p>
                       </div>
@@ -352,7 +353,9 @@ export function LiveTrainerDashboard() {
                 <h2 className="text-base font-bold text-[#111315] dark:text-white">
                   Recent Sales
                 </h2>
-                <span className="h-2 w-2 rounded-full bg-[#9AE018] animate-pulse ring-4 ring-[#EDFBD0] dark:ring-[#B8F227]/20" />
+                <span className="font-mono text-[11px] font-semibold text-[#4A7A07] dark:text-[#B8F227]">
+                  Live feed
+                </span>
               </div>
 
               <div className="space-y-2.5">
@@ -378,7 +381,7 @@ export function LiveTrainerDashboard() {
                         <p className="truncate text-xs font-bold text-[#111315] dark:text-white">
                           {payment.payer_name}
                         </p>
-                        <p className="truncate text-[11px] text-[#767E8C] dark:text-[#A1AAB8]">
+                        <p className="truncate text-xs text-[#5B6370] dark:text-[#A6AFBE]">
                           {payment.item_title}
                         </p>
                       </div>
@@ -388,7 +391,7 @@ export function LiveTrainerDashboard() {
                       <p className="font-mono text-xs font-bold tabular-nums text-[#426C07] dark:text-[#B8F227]">
                         +{formatCurrency(payment.amount_cents)}
                       </p>
-                      <p className="text-[10px] text-[#767E8C] dark:text-[#7B8494]">
+                      <p className="text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
                         {payment.created_at_label}
                       </p>
                     </div>
@@ -418,14 +421,14 @@ export function LiveTrainerDashboard() {
                   />
                 </div>
                 <div className="flex-1 space-y-1.5">
-                  <p className="text-[11px] font-semibold text-[#5D940D] dark:text-[#B8F227]">
+                  <p className="text-[11px] font-semibold text-[#4A7A07] dark:text-[#B8F227]">
                     {program.category} ·{" "}
                     {program.published ? "Published" : "Draft"}
                   </p>
                   <h3 className="text-base font-bold text-[#111315] dark:text-white">
                     {program.title}
                   </h3>
-                  <p className="font-mono text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+                  <p className="font-mono text-xs text-[#5B6370] dark:text-[#A1AAB8]">
                     {formatCurrency(program.price_cents)} ·{" "}
                     {program.lessons.length} lessons · {program.enrolled_count}{" "}
                     enrolled
@@ -436,7 +439,7 @@ export function LiveTrainerDashboard() {
               <div className="flex items-center justify-between gap-2 border-t border-black/[0.05] pt-3 dark:border-white/[0.08]">
                 <Link
                   href={`/programs/${program.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#767E8C] hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B6370] hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
                 >
                   Preview
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -454,7 +457,7 @@ export function LiveTrainerDashboard() {
 
           <Link
             href="/dashboard/trainer/programs/new"
-            className="flex min-h-[180px] flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-black/12 bg-white/55 p-6 text-center transition-all hover:border-[#5D940D] hover:bg-white dark:border-white/15 dark:bg-[#12151B]/60 dark:hover:border-[#B8F227] dark:hover:bg-[#171B22]"
+            className="flex min-h-[180px] flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-black/12 bg-white/55 p-6 text-center transition-all hover:border-[#4A7A07] hover:bg-white dark:border-white/15 dark:bg-[#12151B]/60 dark:hover:border-[#B8F227] dark:hover:bg-[#171B22]"
           >
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#B8F227] text-[#111315]">
               <Plus className="h-5 w-5" />
@@ -470,7 +473,7 @@ export function LiveTrainerDashboard() {
         <div className="card-elevated overflow-hidden rounded-[26px]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-black/[0.06] bg-[#F7F8FA] text-[11px] font-semibold uppercase tracking-wider text-[#767E8C] dark:border-white/[0.08] dark:bg-[#1A1F27] dark:text-[#A1AAB8]">
+              <thead className="border-b border-black/[0.06] bg-[#F7F8FA] text-[11px] font-semibold uppercase tracking-wider text-[#5B6370] dark:border-white/[0.08] dark:bg-[#1A1F27] dark:text-[#A1AAB8]">
                 <tr>
                   <th className="px-6 py-3.5">Athlete</th>
                   <th className="px-6 py-3.5">Program</th>
@@ -515,7 +518,7 @@ export function LiveTrainerDashboard() {
                               className="h-full rounded-full bg-[#9FE61B] dark:bg-[#B8F227]"
                             />
                           </div>
-                          <span className="font-mono text-xs font-semibold tabular-nums text-[#767E8C] dark:text-[#A1AAB8]">
+                          <span className="font-mono text-xs font-semibold tabular-nums text-[#5B6370] dark:text-[#A1AAB8]">
                             {pct}%
                           </span>
                         </div>

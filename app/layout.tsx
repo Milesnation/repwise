@@ -3,6 +3,7 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { AppChrome } from "@/components/layout/app-chrome";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { LenisProvider } from "@/components/motion/lenis-provider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -29,14 +30,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${geistMono.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[var(--canvas)] text-[var(--ink)] overflow-x-hidden">
+      <body className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--ink)] overflow-x-clip">
         <ThemeProvider>
-          <AppChrome>{children}</AppChrome>
+          <LenisProvider>
+            <AppChrome>{children}</AppChrome>
+          </LenisProvider>
           <Toaster
             position="bottom-right"
             toastOptions={{

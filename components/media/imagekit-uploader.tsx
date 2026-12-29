@@ -81,7 +81,7 @@ export function ImageKitUploader({
         className={cn(
           "relative rounded-[22px] border-2 border-dashed p-5 transition-all",
           uploading
-            ? "border-[#5D940D] bg-[#F6FDE6] dark:border-[#B8F227] dark:bg-[#B8F227]/10"
+            ? "border-[#4A7A07] bg-[#F6FDE6] dark:border-[#B8F227] dark:bg-[#B8F227]/10"
             : "border-black/12 bg-[#F8F9FB] hover:border-black/25 dark:border-white/15 dark:bg-[#171B22] dark:hover:border-white/25"
         )}
       >
@@ -129,9 +129,9 @@ export function ImageKitUploader({
           <div className="flex flex-col items-center text-center py-2">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#111315] shadow-xs border border-black/8 dark:bg-[#1F252F] dark:border-white/10">
               {kind === "video" ? (
-                <Film className="h-5 w-5 text-[#5D940D] dark:text-[#B8F227]" />
+                <Film className="h-5 w-5 text-[#4A7A07] dark:text-[#B8F227]" />
               ) : (
-                <ImageIcon className="h-5 w-5 text-[#5D940D] dark:text-[#B8F227]" />
+                <ImageIcon className="h-5 w-5 text-[#4A7A07] dark:text-[#B8F227]" />
               )}
             </span>
 
@@ -139,7 +139,7 @@ export function ImageKitUploader({
               <div className="mt-3 w-full max-w-xs space-y-2">
                 <p className="text-xs font-bold text-[#111315] dark:text-white">
                   Uploading to ImageKit...{" "}
-                  <span className="font-mono text-[#5D940D] dark:text-[#B8F227]">
+                  <span className="font-mono text-[#4A7A07] dark:text-[#B8F227]">
                     {progress}%
                   </span>
                 </p>
@@ -159,7 +159,7 @@ export function ImageKitUploader({
                       ? "Upload HD MP4 / MOV lesson video"
                       : "Upload 16:9 Program Cover Image"}
                 </p>
-                <p className="mt-1 text-[11px] text-[#767E8C] dark:text-[#7B8494]">
+                <p className="mt-1 text-[11px] text-[#5B6370] dark:text-[#8C95A6]">
                   Direct ImageKit upload · Adaptive HLS & WebP
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -176,7 +176,7 @@ export function ImageKitUploader({
                     onClick={handleDemoSample}
                     className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] cursor-pointer dark:border-white/12 dark:bg-[#1F252F] dark:text-white dark:hover:bg-[#28303E]"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                    <Sparkles className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                     Simulate Sample Upload
                   </button>
                 </div>

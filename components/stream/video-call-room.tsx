@@ -303,7 +303,7 @@ export function VideoCallRoom({
           )}
 
           {floatingEmoji && (
-            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl animate-bounce">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl transition-transform duration-300 ease-out scale-110">
               {floatingEmoji}
             </div>
           )}
@@ -331,7 +331,7 @@ export function VideoCallRoom({
                 <CameraOff className="h-6 w-6" />
               </div>
             )}
-            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
               {!micOn && <MicOff className="h-3 w-3 text-rose-400" />}
               You
             </div>

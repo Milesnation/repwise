@@ -4,11 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 
 interface AuthFormProps {
   mode: "sign-in" | "sign-up";
@@ -19,6 +18,7 @@ export function AuthShell({ mode }: AuthFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("jordan@repwise.fit");
   const [password, setPassword] = useState("••••••••••••");
+  const [showPassword, setShowPassword] = useState(false);
 
   const isSignUp = mode === "sign-up";
 
@@ -43,27 +43,24 @@ export function AuthShell({ mode }: AuthFormProps) {
         <div className="glass-band flex flex-col justify-center rounded-[32px] p-7 sm:p-10 lg:col-span-6">
           <div className="mx-auto w-full max-w-md space-y-6">
             <div className="space-y-2">
-              <Badge variant="volt">
-                {isSignUp ? "Start Your Journey" : "Welcome Back"}
-              </Badge>
               <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white">
                 {isSignUp ? (
                   <>
                     Create Your{" "}
-                    <span className="text-[#5D940D] dark:text-[#B8F227]">
+                    <span className="text-[#4A7A07] dark:text-[#B8F227]">
                       Repwise Account
                     </span>
                   </>
                 ) : (
                   <>
                     Sign In to{" "}
-                    <span className="text-[#5D940D] dark:text-[#B8F227]">
+                    <span className="text-[#4A7A07] dark:text-[#B8F227]">
                       Repwise
                     </span>
                   </>
                 )}
               </h1>
-              <p className="text-sm text-[#525866] dark:text-[#A1AAB8]">
+              <p className="text-sm text-[#4A515D] dark:text-[#A6AFBE]">
                 {isSignUp
                   ? "Pick Client or Trainer in the next step."
                   : "Continue your lessons, chats, and 1-on-1 sessions."}
@@ -98,7 +95,7 @@ export function AuthShell({ mode }: AuthFormProps) {
 
             <div className="relative flex items-center py-1">
               <div className="flex-1 border-t border-black/8 dark:border-white/10" />
-              <span className="px-3 text-xs font-medium text-[#767E8C] dark:text-[#7B8494]">
+              <span className="px-3 text-xs font-medium text-[#5B6370] dark:text-[#8C95A6]">
                 or with email
               </span>
               <div className="flex-1 border-t border-black/8 dark:border-white/10" />
@@ -114,9 +111,10 @@ export function AuthShell({ mode }: AuthFormProps) {
                     Full Name
                   </label>
                   <div className="relative">
-                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
                     <Input
                       id="auth-name"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -135,10 +133,11 @@ export function AuthShell({ mode }: AuthFormProps) {
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
                   <Input
                     id="auth-email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -156,16 +155,29 @@ export function AuthShell({ mode }: AuthFormProps) {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
                   <Input
                     id="auth-password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={isSignUp ? "new-password" : "current-password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="pl-10"
+                    className="pl-10 pr-11"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full text-[#5B6370] transition-colors hover:text-[#111315] dark:text-[#A6AFBE] dark:hover:text-white cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -180,14 +192,14 @@ export function AuthShell({ mode }: AuthFormProps) {
                 {isSignUp ? "Already have an account?" : "New to Repwise?"}{" "}
                 <Link
                   href={isSignUp ? "/auth/sign-in" : "/auth/sign-up"}
-                  className="font-bold text-[#111315] underline decoration-[#B8F227] decoration-2 underline-offset-4 hover:text-[#5D940D] dark:text-white dark:hover:text-[#B8F227]"
+                  className="font-bold text-[#111315] underline decoration-[#B8F227] decoration-2 underline-offset-4 hover:text-[#4A7A07] dark:text-white dark:hover:text-[#B8F227]"
                 >
                   {isSignUp ? "Sign In" : "Create Account"}
                 </Link>
               </span>
               <Link
                 href="/dashboard/trainer"
-                className="font-semibold text-[#5D940D] hover:underline dark:text-[#B8F227]"
+                className="font-semibold text-[#4A7A07] hover:underline dark:text-[#B8F227]"
               >
                 Trainer Studio →
               </Link>
@@ -211,7 +223,7 @@ export function AuthShell({ mode }: AuthFormProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/75 via-[#111315]/10 to-transparent" />
 
           <div className="glass-chip absolute inset-x-6 bottom-6 rounded-[24px] p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5D940D] dark:text-[#B8F227]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#4A7A07] dark:text-[#B8F227]">
               Repwise Coaching
             </p>
             <p className="mt-1 text-lg font-extrabold tracking-tight text-[#111315] dark:text-white">
@@ -219,15 +231,15 @@ export function AuthShell({ mode }: AuthFormProps) {
             </p>
             <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-[#525866] dark:text-[#A1AAB8]">
               <span className="inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                 HD Lessons
               </span>
               <span className="inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                 Coach Chat
               </span>
               <span className="inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                 1-on-1 Rooms
               </span>
             </div>

@@ -224,14 +224,14 @@ export function ProgramEditor({
             {isNew ? (
               <>
                 Create{" "}
-                <span className="text-[#5D940D] dark:text-[#B8F227]">
+                <span className="text-[#4A7A07] dark:text-[#B8F227]">
                   Workout Program
                 </span>
               </>
             ) : (
               <>
                 Edit{" "}
-                <span className="text-[#5D940D] dark:text-[#B8F227]">
+                <span className="text-[#4A7A07] dark:text-[#B8F227]">
                   {program.title}
                 </span>
               </>
@@ -244,7 +244,7 @@ export function ProgramEditor({
             href={`/programs/${program.slug}`}
             className="inline-flex h-10 items-center gap-1.5 self-start rounded-full border border-black/10 bg-white px-4 text-xs font-bold text-[#111315] hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
           >
-            <Eye className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+            <Eye className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
             View Live Player
           </Link>
         )}
@@ -279,7 +279,7 @@ export function ProgramEditor({
               One-Time Price (USD)
             </label>
             <div className="relative">
-              <DollarSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#767E8C]" />
+              <DollarSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6370]" />
               <Input
                 id="prog-price"
                 type="number"
@@ -402,7 +402,7 @@ export function ProgramEditor({
               <p className="text-xs font-bold text-[#111315] dark:text-white">
                 {published ? "Published Live to Marketplace" : "Saved as Draft"}
               </p>
-              <p className="text-[11px] text-[#767E8C] dark:text-[#A1AAB8]">
+              <p className="text-[11px] text-[#5B6370] dark:text-[#A1AAB8]">
                 Publishes immediately to visitors via Neon Realtime
               </p>
             </div>
@@ -450,7 +450,7 @@ export function ProgramEditor({
                         {lesson.title}
                       </p>
                       {lesson.is_preview && (
-                        <Badge variant="volt" className="text-[10px] px-2 py-0.5">
+                        <Badge variant="volt" className="text-[11px] px-2 py-0.5">
                           Free Preview
                         </Badge>
                       )}
@@ -462,7 +462,7 @@ export function ProgramEditor({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="mr-2 font-mono text-xs font-bold text-[#767E8C] dark:text-[#A1AAB8]">
+                  <span className="mr-2 font-mono text-xs font-bold text-[#5B6370] dark:text-[#A1AAB8]">
                     {formatDuration(lesson.duration_seconds)}
                   </span>
                   <button
@@ -552,7 +552,7 @@ export function ProgramEditor({
                 className={cn(
                   "inline-flex h-5 w-5 items-center justify-center rounded-md border",
                   newLessonPreview
-                    ? "border-[#5D940D] bg-[#B8F227] text-[#111315]"
+                    ? "border-[#4A7A07] bg-[#B8F227] text-[#111315]"
                     : "border-black/20 bg-white text-transparent dark:border-white/25 dark:bg-transparent"
                 )}
               >

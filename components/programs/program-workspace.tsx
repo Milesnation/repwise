@@ -228,7 +228,7 @@ export function ProgramWorkspace({
       {/* Clean Header + Preview Mode Switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-[#5D940D] dark:text-[#B8F227]">
+          <p className="text-xs font-semibold text-[#4A7A07] dark:text-[#B8F227]">
             {program.category} · {program.level}
           </p>
           <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white sm:text-4xl">
@@ -236,22 +236,28 @@ export function ProgramWorkspace({
           </h1>
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-white p-1 self-start sm:self-auto dark:border-white/12 dark:bg-[#171B22]">
+        <div
+          role="group"
+          aria-label="Lesson access preview mode"
+          className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-white p-1 self-start sm:self-auto dark:border-white/12 dark:bg-[#171B22]"
+        >
           <button
             type="button"
+            aria-pressed={isEnrolled}
             onClick={() => setPreviewOverride(true)}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
               isEnrolled
                 ? "bg-[#141619] text-white dark:bg-[#B8F227] dark:text-[#111315]"
-                : "text-[#525866] hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
+                : "text-[#4A515D] hover:text-[#111315] dark:text-[#A6AFBE] dark:hover:text-white"
             )}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             Enrolled
           </button>
           <button
             type="button"
+            aria-pressed={!isEnrolled}
             onClick={() => {
               setPreviewOverride(false);
               if (videoRef.current && !videoRef.current.paused) {
@@ -263,10 +269,10 @@ export function ProgramWorkspace({
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
               !isEnrolled
                 ? "bg-[#141619] text-white dark:bg-[#B8F227] dark:text-[#111315]"
-                : "text-[#525866] hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
+                : "text-[#4A515D] hover:text-[#111315] dark:text-[#A6AFBE] dark:hover:text-white"
             )}
           >
-            <Lock className="h-3.5 w-3.5" />
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             Preview
           </button>
         </div>
@@ -277,7 +283,7 @@ export function ProgramWorkspace({
         <div className="lg:col-span-8 space-y-6">
           {!activeLesson ? (
             <div className="card-elevated flex min-h-[340px] flex-col items-center justify-center rounded-[28px] p-10 text-center">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F5F7] text-[#5D940D] dark:bg-[#1A1F27] dark:text-[#B8F227]">
+              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F5F7] text-[#4A7A07] dark:bg-[#1A1F27] dark:text-[#B8F227]">
                 <Film className="h-6 w-6" />
               </span>
               <h2 className="mt-4 text-xl font-extrabold text-[#111315] dark:text-white">
@@ -358,9 +364,9 @@ export function ProgramWorkspace({
                       type="button"
                       onClick={() => void togglePlayPause()}
                       aria-label="Play lesson"
-                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#B8F227] text-[#111315] shadow-[0_0_40px_rgba(184,242,39,0.45)] transition-transform hover:scale-108 active:scale-95 cursor-pointer"
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#B8F227] text-[#111315] shadow-[0_14px_32px_-8px_rgba(0,0,0,0.48)] transition-transform hover:scale-108 active:scale-95 cursor-pointer"
                     >
-                      <Play className="h-6 w-6 fill-current ml-0.5" />
+                      <Play className="h-6 w-6 fill-current ml-0.5" aria-hidden="true" />
                     </button>
                   ) : null
                 ) : (
@@ -401,6 +407,16 @@ export function ProgramWorkspace({
                           Math.min(1, (e.clientX - rect.left) / rect.width)
                         );
                         handleSeek(ratio);
+                      }}
+                      onKeyDown={(e) => {
+                        if (displayDuration <= 0) return;
+                        if (e.key === "ArrowRight") {
+                          e.preventDefault();
+                          handleSeek(Math.min(1, (elapsedSec + 5) / displayDuration));
+                        } else if (e.key === "ArrowLeft") {
+                          e.preventDefault();
+                          handleSeek(Math.max(0, (elapsedSec - 5) / displayDuration));
+                        }
                       }}
                       className="group relative h-1.5 w-full rounded-full bg-white/25 cursor-pointer"
                     >
@@ -473,7 +489,7 @@ export function ProgramWorkspace({
               {/* Active Lesson Footer */}
               <div className="flex flex-col gap-4 bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:bg-[#12151B]">
                 <div>
-                  <p className="text-xs font-bold text-[#5D940D] dark:text-[#B8F227]">
+                  <p className="text-xs font-bold text-[#4A7A07] dark:text-[#B8F227]">
                     Lesson {activeLesson.position}
                     {activeLesson.is_preview ? " · Free Preview" : ""}
                   </p>
@@ -515,14 +531,14 @@ export function ProgramWorkspace({
               <h3 className="text-lg font-extrabold tracking-tight text-[#111315] dark:text-white">
                 About This Program
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#525866] dark:text-[#A1AAB8]">
+              <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-pretty text-[#4A515D] dark:text-[#A6AFBE]">
                 {program.description}
               </p>
             </div>
 
             <div className="grid gap-6 border-t border-black/[0.06] pt-6 sm:grid-cols-2 dark:border-white/[0.08]">
               <div>
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#767E8C] dark:text-[#7B8494]">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#5B6370] dark:text-[#8C95A6]">
                   What You Will Build
                 </h4>
                 <ul className="mt-3 space-y-2.5">
@@ -541,7 +557,7 @@ export function ProgramWorkspace({
               </div>
 
               <div>
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#767E8C] dark:text-[#7B8494]">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#5B6370] dark:text-[#8C95A6]">
                   Equipment Needed
                 </h4>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -550,7 +566,7 @@ export function ProgramWorkspace({
                       key={eq}
                       className="inline-flex items-center gap-1.5 rounded-full bg-white border border-black/8 px-3.5 py-1.5 text-xs font-semibold text-[#111315] dark:bg-[#1A1F27] dark:border-white/10 dark:text-[#F4F6F9]"
                     >
-                      <Dumbbell className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                      <Dumbbell className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                       {eq}
                     </span>
                   ))}
@@ -592,7 +608,7 @@ export function ProgramWorkspace({
               <h3 className="text-sm font-extrabold text-[#111315] dark:text-white">
                 Lessons
               </h3>
-              <span className="font-mono text-xs font-bold tabular-nums text-[#5D940D] dark:text-[#B8F227]">
+              <span className="font-mono text-xs font-bold tabular-nums text-[#4A7A07] dark:text-[#B8F227]">
                 {isEnrolled
                   ? `${completionPct}%`
                   : `${program.lessons.length} lessons`}
@@ -609,7 +625,7 @@ export function ProgramWorkspace({
             )}
 
             {program.lessons.length === 0 ? (
-              <p className="mt-4 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+              <p className="mt-4 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
                 No lessons added yet.
               </p>
             ) : (
@@ -625,12 +641,12 @@ export function ProgramWorkspace({
                       className={cn(
                         "flex items-center gap-3 rounded-2xl border p-3 transition-all",
                         active
-                          ? "border-[#5D940D] bg-[#F4FDE2] dark:border-[#B8F227]/60 dark:bg-[#B8F227]/10"
+                          ? "border-[#4A7A07] bg-[#F4FDE2] dark:border-[#B8F227]/60 dark:bg-[#B8F227]/10"
                           : "border-black/[0.06] bg-[#F8F9FB] hover:bg-white dark:border-white/[0.06] dark:bg-[#171B22] dark:hover:bg-[#1D222C]"
                       )}
                     >
                       {locked ? (
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5E8EE] text-[#767E8C] dark:bg-white/10 dark:text-[#7B8494]">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5E8EE] text-[#5B6370] dark:bg-white/10 dark:text-[#8C95A6]">
                           <Lock className="h-3 w-3" />
                         </span>
                       ) : (
@@ -641,8 +657,8 @@ export function ProgramWorkspace({
                           className={cn(
                             "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer",
                             done
-                              ? "border-[#5D940D] bg-[#B8F227] text-[#111315]"
-                              : "border-black/20 bg-white text-transparent hover:border-[#5D940D] dark:border-white/25 dark:bg-transparent dark:hover:border-[#B8F227]"
+                              ? "border-[#4A7A07] bg-[#B8F227] text-[#111315]"
+                              : "border-black/20 bg-white text-transparent hover:border-[#4A7A07] dark:border-white/25 dark:bg-transparent dark:hover:border-[#B8F227]"
                           )}
                         >
                           <Check className="h-3.5 w-3.5" />
@@ -655,11 +671,11 @@ export function ProgramWorkspace({
                         className="flex-1 min-w-0 text-left cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[10px] font-bold text-[#767E8C] dark:text-[#7B8494]">
+                          <span className="font-mono text-[11px] font-bold text-[#5B6370] dark:text-[#8C95A6]">
                             0{lesson.position}
                           </span>
                           {lesson.is_preview && !isEnrolled && (
-                            <span className="rounded-full bg-[#B8F227] px-2 py-0.5 text-[9px] font-extrabold uppercase text-[#111315]">
+                            <span className="rounded-full bg-[#B8F227] px-2 py-0.5 text-[11px] font-bold uppercase text-[#111315]">
                               Preview
                             </span>
                           )}
@@ -669,7 +685,7 @@ export function ProgramWorkspace({
                         </p>
                       </button>
 
-                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#767E8C] dark:text-[#7B8494]">
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#5B6370] dark:text-[#8C95A6]">
                         {formatDuration(lesson.duration_seconds)}
                       </span>
                     </div>
@@ -690,12 +706,12 @@ export function ProgramWorkspace({
                 className="h-12 w-12 rounded-2xl object-cover"
               />
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#767E8C] dark:text-[#7B8494]">
+                <p className="text-xs font-semibold text-[#5B6370] dark:text-[#8C95A6]">
                   Program Coach
                 </p>
                 <Link
                   href={`/trainers/${trainer.id}`}
-                  className="truncate text-sm font-extrabold text-[#111315] hover:text-[#5D940D] dark:text-white dark:hover:text-[#B8F227]"
+                  className="truncate text-sm font-extrabold text-[#111315] hover:text-[#4A7A07] dark:text-white dark:hover:text-[#B8F227]"
                 >
                   {trainer.display_name}
                 </Link>

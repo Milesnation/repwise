@@ -34,11 +34,11 @@ export default function ClientDashboardPage() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white sm:text-4xl">
             Welcome back,{" "}
-            <span className="text-[#5D940D] dark:text-[#B8F227]">
+            <span className="text-[#4A7A07] dark:text-[#B8F227]">
               {DEMO_CLIENT.display_name.split(" ")[0]}
             </span>
           </h1>
-          <p className="mt-1 text-sm text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="mt-1 text-sm text-[#5B6370] dark:text-[#A1AAB8]">
             Your programs and upcoming 1-on-1 coaching sessions.
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function ClientDashboardPage() {
             href="/messages"
             className="inline-flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-xs font-semibold text-[#111315] hover:bg-[#F3F5F7] dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:hover:bg-[#222832]"
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+            <MessageSquare className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
             Messages
           </Link>
           <Link
@@ -74,7 +74,7 @@ export default function ClientDashboardPage() {
             key={metric.label}
             className="card-elevated rounded-[22px] px-6 py-5"
           >
-            <p className="text-xs font-medium text-[#767E8C] dark:text-[#A1AAB8]">
+            <p className="text-xs font-medium text-[#5B6370] dark:text-[#A1AAB8]">
               {metric.label}
             </p>
             <p className="mt-1.5 font-mono text-3xl font-extrabold tabular-nums text-[#111315] dark:text-white">
@@ -121,12 +121,12 @@ export default function ClientDashboardPage() {
                         <h3 className="truncate text-base font-bold text-[#111315] dark:text-white">
                           {program.title}
                         </h3>
-                        <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[#5D940D] dark:text-[#B8F227]">
+                        <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-[#4A7A07] dark:text-[#B8F227]">
                           {pct}%
                         </span>
                       </div>
 
-                      <p className="text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+                      <p className="text-xs text-[#5B6370] dark:text-[#A1AAB8]">
                         {trainer.display_name} ·{" "}
                         {enrollment.completed_lesson_ids.length} of{" "}
                         {program.lessons.length} lessons
@@ -162,8 +162,8 @@ export default function ClientDashboardPage() {
               Upcoming 1-on-1s
             </h2>
             <Link
-              href="/#trainers"
-              className="text-xs font-semibold text-[#5D940D] hover:underline dark:text-[#B8F227]"
+              href="/trainers"
+              className="text-xs font-semibold text-[#4A7A07] hover:underline dark:text-[#B8F227]"
             >
               Book new
             </Link>
@@ -188,12 +188,12 @@ export default function ClientDashboardPage() {
                     <div className="min-w-0">
                       <Link
                         href={`/trainers/${trainer.id}`}
-                        className="truncate text-sm font-bold text-[#111315] hover:text-[#5D940D] dark:text-white dark:hover:text-[#B8F227]"
+                        className="truncate text-sm font-bold text-[#111315] hover:text-[#4A7A07] dark:text-white dark:hover:text-[#B8F227]"
                       >
                         {trainer.display_name}
                       </Link>
-                      <p className="flex items-center gap-1.5 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
-                        <CalendarClock className="h-3.5 w-3.5 text-[#5D940D] dark:text-[#B8F227]" />
+                      <p className="flex items-center gap-1.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
+                        <CalendarClock className="h-3.5 w-3.5 text-[#4A7A07] dark:text-[#B8F227]" />
                         {booking.date_label} · {booking.time_label}
                       </p>
                     </div>

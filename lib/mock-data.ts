@@ -536,7 +536,7 @@ export const PROGRAMS: Program[] = [
       "Built for beginners and returning lifters wanting crisp upper-body fundamentals. Progress from assisted pull-ups and dumbbell presses to strict bodyweight mastery.",
     category: "Strength",
     level: "Beginner",
-    cover_image_url: "/images/program-strength.jpg",
+    cover_image_url: "/images/program-upper.jpg",
     price_cents: 5900,
     published: true,
     enrolled_count: 89,
@@ -555,7 +555,7 @@ export const PROGRAMS: Program[] = [
         description:
           "Build dead-hang tolerance, active scap pulls, and smooth eccentric reps.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-strength.jpg",
+        poster_url: "/images/program-upper.jpg",
         duration_seconds: 465,
         position: 1,
         is_preview: true,
@@ -567,7 +567,7 @@ export const PROGRAMS: Program[] = [
         description:
           "Pair pushing and pulling ratios properly so your shoulders stay bulletproof.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-strength.jpg",
+        poster_url: "/images/program-upper.jpg",
         duration_seconds: 615,
         position: 2,
         is_preview: false,
@@ -579,7 +579,7 @@ export const PROGRAMS: Program[] = [
         description:
           "High-efficiency biceps, triceps, and forearm finishers without wasted junk volume.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-strength.jpg",
+        poster_url: "/images/program-upper.jpg",
         duration_seconds: 530,
         position: 3,
         is_preview: false,
@@ -596,7 +596,7 @@ export const PROGRAMS: Program[] = [
       "Replace endless crunches with hollow-body tension, rotational control, and active recovery flows you can stack on rest days or after heavy lower-body training.",
     category: "Mobility",
     level: "Beginner",
-    cover_image_url: "/images/program-mobility.jpg",
+    cover_image_url: "/images/program-core.jpg",
     price_cents: 4500,
     published: true,
     enrolled_count: 131,
@@ -615,7 +615,7 @@ export const PROGRAMS: Program[] = [
         description:
           "Learn to generate genuine anterior core tension while keeping your breathing calm and smooth.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-mobility.jpg",
+        poster_url: "/images/program-core.jpg",
         duration_seconds: 440,
         position: 1,
         is_preview: true,
@@ -627,7 +627,7 @@ export const PROGRAMS: Program[] = [
         description:
           "Target obliques and lateral hip stability for athletic transfer.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-mobility.jpg",
+        poster_url: "/images/program-core.jpg",
         duration_seconds: 580,
         position: 2,
         is_preview: false,
@@ -639,7 +639,7 @@ export const PROGRAMS: Program[] = [
         description:
           "12-minute restorative flow designed to shift your nervous system into recovery mode.",
         video_url: "https://ik.imagekit.io/demo/sample-video.mp4",
-        poster_url: "/images/program-mobility.jpg",
+        poster_url: "/images/program-core.jpg",
         duration_seconds: 720,
         position: 3,
         is_preview: false,

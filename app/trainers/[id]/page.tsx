@@ -27,8 +27,8 @@ export default async function TrainerProfilePage({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <Link
-        href="/#trainers"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#767E8C] transition-colors hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
+        href="/trainers"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B6370] transition-colors hover:text-[#111315] dark:text-[#A1AAB8] dark:hover:text-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Trainers
@@ -49,13 +49,13 @@ export default async function TrainerProfilePage({
               </div>
 
               <div className="space-y-2.5">
-                <p className="text-xs font-bold text-[#5D940D] dark:text-[#B8F227]">
+                <p className="text-xs font-bold text-[#4A7A07] dark:text-[#B8F227]">
                   {trainer.specialty}
                 </p>
                 <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#111315] dark:text-white">
                   {trainer.display_name}
                 </h1>
-                <p className="flex items-center gap-1.5 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+                <p className="flex items-center gap-1.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
                   <MapPin className="h-3.5 w-3.5" />
                   {trainer.location} · {trainer.clients_coached}+ athletes
                 </p>
@@ -76,7 +76,7 @@ export default async function TrainerProfilePage({
               <p className="text-sm leading-relaxed text-[#2C313A] dark:text-[#D5DCE6]">
                 {trainer.bio}
               </p>
-              <p className="text-xs font-medium text-[#767E8C] dark:text-[#7B8494]">
+              <p className="text-xs font-medium text-[#5B6370] dark:text-[#8C95A6]">
                 {trainer.credentials.join(" · ")}
               </p>
             </div>
@@ -85,7 +85,7 @@ export default async function TrainerProfilePage({
           <div className="space-y-4">
             <h2 className="text-xl font-extrabold tracking-[-0.025em] text-[#111315] dark:text-white">
               Programs by{" "}
-              <span className="text-[#5D940D] dark:text-[#B8F227]">
+              <span className="text-[#4A7A07] dark:text-[#B8F227]">
                 {trainer.display_name.split(" ")[0]}
               </span>
             </h2>
@@ -109,13 +109,13 @@ export default async function TrainerProfilePage({
 
                   <div className="flex flex-1 items-center justify-between gap-4 px-1">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#5D940D] dark:text-[#B8F227]">
+                      <p className="text-[11px] font-semibold text-[#4A7A07] dark:text-[#B8F227]">
                         {program.category} · {program.level}
                       </p>
-                      <h3 className="mt-1 truncate text-base font-bold text-[#111315] group-hover:text-[#5D940D] transition-colors dark:text-white dark:group-hover:text-[#B8F227]">
+                      <h3 className="mt-1 truncate text-base font-bold text-[#111315] group-hover:text-[#4A7A07] transition-colors dark:text-white dark:group-hover:text-[#B8F227]">
                         {program.title}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+                      <p className="mt-0.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
                         {program.lessons.length} video lessons
                       </p>
                     </div>

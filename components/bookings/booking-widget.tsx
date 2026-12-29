@@ -68,7 +68,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
           <h2 className="text-lg font-extrabold tracking-tight text-[#111315] dark:text-white">
             Book 1-on-1 Session
           </h2>
-          <p className="mt-0.5 text-xs text-[#767E8C] dark:text-[#A1AAB8]">
+          <p className="mt-0.5 text-xs text-[#5B6370] dark:text-[#A1AAB8]">
             60-minute live video call
           </p>
         </div>
@@ -89,6 +89,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
               <button
                 key={day.isoDate}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedDay(day);
                   const nextBooked =
@@ -107,10 +108,10 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
               >
                 <span
                   className={cn(
-                    "text-[10px] font-medium",
+                    "text-[11px] font-medium",
                     active
                       ? "text-[#B8F227] dark:text-[#111315]/75"
-                      : "text-[#767E8C] dark:text-[#7B8494]"
+                      : "text-[#5B6370] dark:text-[#8C95A6]"
                   )}
                 >
                   {day.weekday}
@@ -138,19 +139,20 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
                 key={slot}
                 type="button"
                 disabled={isBooked}
+                aria-pressed={active}
                 onClick={() => setSelectedSlot(slot)}
                 className={cn(
                   "flex items-center justify-between gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 font-mono text-xs font-semibold tabular-nums transition-all",
                   isBooked
-                    ? "border-black/5 bg-[#F4F6F8] text-[#A0A7B4] line-through cursor-not-allowed dark:border-white/5 dark:bg-[#171B22] dark:text-[#555D6D]"
+                    ? "border-black/5 bg-[#F4F6F8] text-[#5B6370]/70 line-through cursor-not-allowed dark:border-white/5 dark:bg-[#171B22] dark:text-[#8C95A6]/60"
                     : active
-                      ? "border-[#5D940D] bg-[#EDFBD0] text-[#111315] cursor-pointer dark:border-[#B8F227] dark:bg-[#B8F227]/15 dark:text-[#F4F6F9]"
+                      ? "border-[#4A7A07] bg-[#EDFBD0] text-[#111315] cursor-pointer dark:border-[#B8F227] dark:bg-[#B8F227]/15 dark:text-[#F4F6F9]"
                       : "border-black/8 bg-white text-[#111315] hover:border-black/20 cursor-pointer dark:border-white/10 dark:bg-[#1A1F27] dark:text-[#F4F6F9] dark:hover:border-white/25"
                 )}
               >
                 <span>{formatSlotLabel(slot)}</span>
                 {isBooked ? (
-                  <span className="font-sans text-[10px] font-medium no-underline">
+                  <span className="font-sans text-[11px] font-medium no-underline">
                     Booked
                   </span>
                 ) : active ? (
@@ -176,7 +178,7 @@ export function BookingWidget({ trainer }: { trainer: Profile }) {
           value={focusNote}
           onChange={(e) => setFocusNote(e.target.value)}
           placeholder="e.g. Squat depth form check"
-          className="mt-1.5 h-10 w-full rounded-xl border border-black/10 bg-[#F7F8FA] px-3.5 text-xs text-[#111315] placeholder:text-[#767E8C] focus:border-[#5D940D] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#7B8494] dark:focus:border-[#B8F227]"
+          className="mt-1.5 h-10 w-full rounded-xl border border-black/10 bg-[#F7F8FA] px-3.5 text-xs text-[#111315] placeholder:text-[#5B6370] focus:border-[#4A7A07] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#1A1F27] dark:text-white dark:placeholder:text-[#8C95A6] dark:focus:border-[#B8F227]"
         />
       </div>
 
